@@ -183,11 +183,12 @@ def source_files_at_ref(spec: dict, ref: str) -> dict[str, bytes]:
     making the drift check fail: it compares against the last published tag.
     """
     listing = subprocess.check_output(
-        ["git", "-C", str(ROOT), "ls-tree", "-r", "--name-only", f"{ref}:{spec['path']}"],
-        text=True,
+        ["git", "-C", str(ROOT), "ls-tree", "-r", "-z", "--name-only", f"{ref}:{spec['path']}"]
     )
     files: dict[str, bytes] = {}
-    for name in listing.splitlines():
+    for name in os.fsdecode(listing).split("\0"):
+        if not name:
+            continue
         parts = Path(name).parts
         if any(part in SKIP_DIRS for part in parts) or Path(name).suffix in SKIP_SUFFIXES:
             continue
