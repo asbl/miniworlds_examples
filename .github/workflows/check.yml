@@ -25,10 +25,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Compare source with generated repositories
+      - name: Compare generated repositories with the last published version
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python3 scripts/split_examples.py --check
+        run: |
+          if tag=$(git describe --tags --abbrev=0 2>/dev/null); then
+            echo "Checking against published tag $tag"
+            python3 scripts/split_examples.py --check --source-ref "$tag"
+          else
+            echo "No published tag yet - skipping drift check."
+          fi

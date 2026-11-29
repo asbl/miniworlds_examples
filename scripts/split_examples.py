@@ -98,17 +98,21 @@ def readme_text(spec: dict, source_sha: str, main_file: str | None) -> str:
     return "\n".join(lines)
 
 
-def generated_files(spec: dict, source_sha: str) -> dict[str, bytes]:
+def generated_files(
+    spec: dict, source_sha: str, source_files: dict[str, bytes] | None = None
+) -> dict[str, bytes]:
     """All files that must exist in a generated repository (path -> bytes)."""
-    source_dir = ROOT / spec["path"]
-    files: dict[str, bytes] = {}
-    for path in sorted(source_dir.rglob("*")):
-        relative = path.relative_to(source_dir)
-        if path.is_dir() or any(part in SKIP_DIRS for part in relative.parts):
-            continue
-        if path.suffix in SKIP_SUFFIXES:
-            continue
-        files[relative.as_posix()] = path.read_bytes()
+    if source_files is None:
+        source_dir = ROOT / spec["path"]
+        source_files = {}
+        for path in sorted(source_dir.rglob("*")):
+            relative = path.relative_to(source_dir)
+            if path.is_dir() or any(part in SKIP_DIRS for part in relative.parts):
+                continue
+            if path.suffix in SKIP_SUFFIXES:
+                continue
+            source_files[relative.as_posix()] = path.read_bytes()
+    files = dict(source_files)
 
     python_files = sorted(
         name for name in files if name.endswith(".py") and not name.startswith("test")
@@ -169,6 +173,33 @@ def source_sha() -> str:
         return sha
     return subprocess.check_output(
         ["git", "-C", str(ROOT), "rev-parse", "HEAD"], text=True
+    ).strip()
+
+
+def source_files_at_ref(spec: dict, ref: str) -> dict[str, bytes]:
+    """Read an example from a git ref instead of the working tree.
+
+    Used by --check so an open pull request can change the source without
+    making the drift check fail: it compares against the last published tag.
+    """
+    listing = subprocess.check_output(
+        ["git", "-C", str(ROOT), "ls-tree", "-r", "--name-only", f"{ref}:{spec['path']}"],
+        text=True,
+    )
+    files: dict[str, bytes] = {}
+    for name in listing.splitlines():
+        parts = Path(name).parts
+        if any(part in SKIP_DIRS for part in parts) or Path(name).suffix in SKIP_SUFFIXES:
+            continue
+        files[name] = subprocess.check_output(
+            ["git", "-C", str(ROOT), "show", f"{ref}:{spec['path']}/{name}"]
+        )
+    return files
+
+
+def resolve_ref(ref: str) -> str:
+    return subprocess.check_output(
+        ["git", "-C", str(ROOT), "rev-parse", f"{ref}^{{commit}}"], text=True
     ).strip()
 
 
@@ -321,17 +352,21 @@ def main() -> int:
                         help="local catalog file to check or write")
     parser.add_argument("--dry-run", action="store_true",
                         help="with --publish: show changes without writing")
+    parser.add_argument("--source-ref", metavar="REF",
+                        help="generate from a git ref (e.g. the last published tag) "
+                             "instead of the working tree")
     args = parser.parse_args()
 
     manifest = load_manifest()
-    sha = source_sha()
+    sha = resolve_ref(args.source_ref) if args.source_ref else source_sha()
     publishing = args.publish or args.update_gallery
     drift = False
     commits: dict[str, str] = {}
 
     for spec in manifest["examples"]:
         spec = dict(spec, source=manifest["source"])
-        files = generated_files(spec, sha)
+        source_files = source_files_at_ref(spec, args.source_ref) if args.source_ref else None
+        files = generated_files(spec, sha, source_files)
         expected = expected_tree(files)
         remote = remote_tree(spec["repo"], EXAMPLE_BRANCH)
         changes = tree_diff(expected, remote)

@@ -38,6 +38,7 @@ cannot write to other repositories.
 
 ```sh
 python3 scripts/split_examples.py --check                       # detect drift
+python3 scripts/split_examples.py --check --source-ref v2026.11.29  # as CI does: against a tag
 python3 scripts/split_examples.py --check --gallery-json gallery.json
 python3 scripts/split_examples.py --publish --dry-run           # preview changes
 python3 scripts/split_examples.py --publish                     # sync repositories

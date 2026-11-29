@@ -58,6 +58,23 @@ def test_generated_files_contain_readme_license_and_sources():
     assert not any(name.endswith(".pyc") for name in files)
 
 
+def test_source_files_at_ref_matches_working_tree():
+    split = _load_script()
+    spec = {
+        "path": "classes_first/crazy_machines",
+        "repo": "https://github.com/asbl/miniworlds-ex-classes-first-crazy-machines",
+        "category": "classes_first",
+        "title": "crazy machines",
+        "license": "siehe LICENSE.md im Repo",
+        "source": "https://github.com/asbl/miniworlds_examples",
+    }
+    from_ref = split.source_files_at_ref(spec, "HEAD")
+    from_tree = split.generated_files(spec, "abc123")
+    assert from_ref
+    for path, data in from_ref.items():
+        assert from_tree[path] == data, path
+
+
 def test_tree_diff_detects_added_changed_and_removed():
     split = _load_script()
     expected = {"a.txt": "1", "b.txt": "2", "c.txt": "3"}
