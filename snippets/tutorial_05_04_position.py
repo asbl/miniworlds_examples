@@ -22,7 +22,7 @@ def act(self):
 def on_clicked_left(self, position):
     global cooldown, hits
     if cooldown < 0:
-        hits += 1
+        hits.inc()
         cooldown = 10
         
 world.run()

@@ -59,9 +59,7 @@ bird.is_rotatable = False
 @bird.register
 def on_detecting_borders(self, borders):
     if "bottom" in borders or "top" in borders:
-        end = Text()
-        end.set_text("Game over!")
-        end.position = (400, 200)
+        Text((400, 200), "Game over!")
         world.game_over = True
         world.stop()
 
@@ -69,8 +67,7 @@ def on_detecting_borders(self, borders):
 @bird.register
 def on_detecting_actor(self, other):
     if other in pipes:
-        end = Text((200, 200), "Game over!")
-        end.set_text("Game over!")
+        Text((200, 200), "Game over!")
         world.game_over = True
         world.stop()
 
@@ -81,10 +78,6 @@ def on_key_down_space(self):
     if world.is_running is False and not world.game_over:
         world.start()
 
-
-@bird.register
-def act(self):
-    pass
 
 
 world.run()

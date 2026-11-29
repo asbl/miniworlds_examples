@@ -1,0 +1,101 @@
+"""Tests for the generator that keeps the example repositories in sync."""
+
+import importlib.util
+import json
+import subprocess
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPT = ROOT / "scripts" / "split_examples.py"
+
+
+def _load_script():
+    spec = importlib.util.spec_from_file_location("split_examples", SCRIPT)
+    module = importlib.util.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_manifest_is_valid_and_complete():
+    split = _load_script()
+    manifest = split.load_manifest()
+    assert len(manifest["examples"]) == 23
+    assert len({item["repo"] for item in manifest["examples"]}) == 23
+    for item in manifest["examples"]:
+        assert item["category"] in {"classes_first", "objects_first", "processing", "pyodide", "snippets"}
+        assert (ROOT / item["path"]).is_dir()
+
+
+def test_git_blob_sha_matches_git():
+    split = _load_script()
+    data = b"hello miniworlds\n"
+    expected = subprocess.check_output(
+        ["git", "hash-object", "--stdin"], input=data, text=False
+    ).decode().strip()
+    assert split.git_blob_sha(data) == expected
+
+
+def test_generated_files_contain_readme_license_and_sources():
+    split = _load_script()
+    spec = {
+        "path": "classes_first/crazy_machines",
+        "repo": "https://github.com/asbl/miniworlds-ex-classes-first-crazy-machines",
+        "category": "classes_first",
+        "title": "crazy machines",
+        "license": "siehe LICENSE.md im Repo",
+        "source": "https://github.com/asbl/miniworlds_examples",
+    }
+    files = split.generated_files(spec, "abc123")
+    assert "crazy_machines.py" in files
+    assert "objects.py" in files
+    assert "README.md" in files
+    assert "LICENSE.md" in files
+    readme = files["README.md"].decode("utf-8")
+    assert "nicht direkt bearbeiten" in readme
+    assert "abc123" in readme
+    assert files["LICENSE.md"] == (ROOT / "LICENSE.md").read_bytes()
+    assert not any(name.endswith(".pyc") for name in files)
+
+
+def test_source_files_at_ref_matches_working_tree():
+    split = _load_script()
+    spec = {
+        "path": "classes_first/crazy_machines",
+        "repo": "https://github.com/asbl/miniworlds-ex-classes-first-crazy-machines",
+        "category": "classes_first",
+        "title": "crazy machines",
+        "license": "siehe LICENSE.md im Repo",
+        "source": "https://github.com/asbl/miniworlds_examples",
+    }
+    from_ref = split.source_files_at_ref(spec, "HEAD")
+    from_tree = split.generated_files(spec, "abc123")
+    assert from_ref
+    for path, data in from_ref.items():
+        assert from_tree[path] == data, path
+
+
+def test_tree_diff_detects_added_changed_and_removed():
+    split = _load_script()
+    expected = {"a.txt": "1", "b.txt": "2", "c.txt": "3"}
+    remote = {"a.txt": "1", "b.txt": "old", "gone.txt": "9"}
+    assert split.tree_diff(expected, remote) == {
+        "added": ["c.txt"],
+        "changed": ["b.txt"],
+        "removed": ["gone.txt"],
+    }
+
+
+def test_gallery_catalog_is_complete():
+    split = _load_script()
+    manifest = split.load_manifest()
+    commits = {item["repo"]: "0" * 40 for item in manifest["examples"]}
+    catalog = json.loads(split.gallery_json(manifest, {**commits, "source": "abc123"}))
+    assert catalog["generated_by"] == "scripts/split_examples.py"
+    assert catalog["source_commit"] == "abc123"
+    assert len(catalog["examples"]) == 23
+    first = catalog["examples"][0]
+    assert first["name"] == "miniworlds-ex-classes-first-angry"
+    assert first["path"] == "examples/classes_first/angry"
+    assert first["repo_url"].endswith(".git")
+    assert first["commit"] == "0" * 40

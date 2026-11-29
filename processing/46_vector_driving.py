@@ -6,6 +6,7 @@ player = Rectangle.from_topleft((230,350),20, 40)
 player.acceleration = 0
 player.velocity = 1
 player.limit = 5
+player.speed = 1
 player.vector = Vector(1,0)
 obstacles = []
 obstacles.append(Rectangle.from_center((200,200),200,200))
@@ -16,7 +17,7 @@ goal.color = (0,255,0)
 @player.register
 def act(self):
     self.direction = self.vector
-    self.vector.limit(5)
+    self.vector.limit(self.limit)
     self.move_vector(self.vector)
 
 @player.register

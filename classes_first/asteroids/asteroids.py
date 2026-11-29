@@ -38,10 +38,8 @@ class Player(miniworlds.Actor):
 
     def act(self):
         self.move()
-        borders = self.detect_borders()
 
     def on_detecting_asteroid(self, asteroid):
-        print("asteroid!!!", asteroid)
         explosion = Explosion(position=(self.position[0] + 40, self.position[1] + 40))
         explosion.costume.is_animated = True
         self.world.sound.play("sounds/explosion.wav")

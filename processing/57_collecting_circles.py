@@ -27,9 +27,11 @@ def on_mouse_left(self, mouse_position):
     actors = self.get_actors_from_pixel(mouse_position)
     for actor in actors:
         if actor in red_circles:
+            red_circles.remove(actor)
             actor.remove()
             points.set_number(points.get_number() - 1)
         elif actor in green_circles:
+            green_circles.remove(actor)
             actor.remove()
             points.set_number(points.get_number() + 1)
             

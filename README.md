@@ -1,6 +1,64 @@
 # Miniworlds Examples
 
-This repository contains examples for the miniworlds Engine.
+This repository is the **single source of truth** for all miniworlds examples.
+Edit examples here — never edit a `miniworlds-ex-*` repository directly.
+
+## How the examples are published
+
+Each example directory is mirrored into its own repository
+(`asbl/miniworlds-ex-…`) by [`scripts/split_examples.py`](scripts/split_examples.py).
+The [`examples.json`](examples.json) manifest is the only place where a source
+directory is mapped to a repository URL, category, title and license.
+
+[`asbl/miniworlds_gallery`](https://github.com/asbl/miniworlds_gallery) consumes
+those repositories as Git submodules under `examples/<category>/<name>` and
+publishes `gallery.json`. The gallery pins commits; it is a consumer, not a
+second source of code.
+
+Every generated repository receives:
+
+- all files of the source example directory (including images and local license files),
+- a generated `README.md` that points back to the exact source commit,
+- `LICENSE.md` copied from this repository.
+
+## Workflow
+
+1. Change an example here and open a pull request.
+2. `.github/workflows/check.yml` runs the integrity tests and detects drift
+   between this repository and the generated repositories.
+3. After merging, create a tag `v*` (for example `v2026.11.1`).
+4. `.github/workflows/publish.yml` then pushes the generated repositories and
+   updates `gallery.json` plus the submodule pins in `miniworlds_gallery`.
+
+The publish workflow needs a repository secret `EXAMPLES_TOKEN`: a personal
+access token with `repo` scope for the `asbl` account, because `GITHUB_TOKEN`
+cannot write to other repositories.
+
+## Local commands
+
+```sh
+python3 scripts/split_examples.py --check                       # detect drift
+python3 scripts/split_examples.py --check --source-ref v2026.11.29  # as CI does: against a tag
+python3 scripts/split_examples.py --check --gallery-json gallery.json
+python3 scripts/split_examples.py --publish --dry-run           # preview changes
+python3 scripts/split_examples.py --publish                     # sync repositories
+python3 scripts/split_examples.py --publish --update-gallery    # also update the gallery
+```
+
+`--check` needs network access to the GitHub API (a token is recommended to
+avoid the unauthenticated rate limit). `--publish` requires `GH_TOKEN`.
+
+## Finding the examples on GitHub
+
+GitHub does not support folders for repositories, so the 23 example repositories
+are grouped with topics:
+
+- `miniworlds-example` — all examples: <https://github.com/topics/miniworlds-example>
+- `miniworlds-classes-first`, `miniworlds-objects-first`, `miniworlds-processing`,
+  `miniworlds-pyodide`, `miniworlds-snippets` — one topic per category.
+
+`miniworlds_gallery` carries `miniworlds-gallery` and `miniworlds-examples`.
+
 ## Code and media licenses
 
 See [ASSET_LICENSES.md](ASSET_LICENSES.md) for third-party media, noncommercial exceptions and the CC0 audio examples. The software license does not override those separate terms.

@@ -66,8 +66,8 @@ def on_key_down_space(self):
         @bullet.register
         def on_detecting(self, other):
             if other in enemies:
+                bullets.remove(self)
                 self.remove()
-                enemies.remove(other)
                 kill_enemy(other)
 
 def create_enemy():
@@ -82,9 +82,6 @@ def create_enemy():
     enemy.speed = (1 - (size / 200)) * 3
     enemies.append(enemy)
     enemy.color = (r, g, b)
-    @enemy.register
-    def act(self):
-        pass
 
 
 def kill_enemy(enemy):

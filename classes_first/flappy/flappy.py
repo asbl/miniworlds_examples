@@ -5,14 +5,10 @@ from miniworlds_physics import PhysicsWorld
 class MyWorld(PhysicsWorld):
 
     def on_setup(self):
-        print("setup world")
         self.add_background("images/background.png")
-        print("create bird")
         bird = Bird((75, 200))
         self.pipe1 = Pipe()
-        self.pipe1.position = (260, self.height - 280)
         self.pipe1.topleft = (260, self.height - 280)
-        print("Pipe was created")
         self.pipe2 = Pipe(position=(520, 0))
         self.pipe2.top()
         self.pipe3 = Pipe(position=(780, self.height - 280))
@@ -44,7 +40,6 @@ class Pipe(Actor):
             self.world.score.inc()
 
     def on_detecting_left_border(self):
-        print("left border")
         self.move_to((random.randint(750, 800), self.y))
         self.set_velocity_x(-150)
         self.passed = False
@@ -54,7 +49,6 @@ class Pipe(Actor):
 class Bird(Actor):
 
     def on_setup(self):
-        print("setup bird")
         self.add_costume("images/fly.png")
         self.size = (60, 60)
         self.costume.orientation = 180
@@ -67,11 +61,9 @@ class Bird(Actor):
             self.world.is_running = False
             self.world.reset()
 
-    def on_touching_pipe(self, other, info):
-        print("Ouff!", self, other, info)
+
 
     def on_key_down_space(self):
-        print("space")
         self.set_velocity_y(-300)
         if self.world.is_running is False:
             self.world.is_running = True

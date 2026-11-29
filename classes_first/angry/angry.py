@@ -34,11 +34,6 @@ class MyWorld(miniworlds_physics.PhysicsWorld):
         self.shots.physics.simulation = None
         self.is_running = True
 
-    def act(self):
-       # if self.shoots.get_number() >= 10 and self.is_running:
-       #     self.is_running = False
-       pass
-
 
 class Arrow(miniworlds.Actor):
 
@@ -48,8 +43,6 @@ class Arrow(miniworlds.Actor):
         self.orientation = -90
         self.direction = 90
         self.costume.is_scaled = True
-        self.speed = 0
-        self.shoot = 0
         self.physics.simulation = "manual"
 
 
@@ -62,12 +55,7 @@ class Arrow(miniworlds.Actor):
     def on_key_down(self, keys):
         if self.world.is_running:
             if "space" in keys:
-                self.speed += 1
-                self.shoot = 1
-                if self.shoot == 1:
-                    self.shoot = -1
-                    bird = Bird(position=self.position)
-                    self.speed = 0
+                Bird(position=self.position)
         else:
             if "space" in keys:
                 self.world.reset()
@@ -120,7 +108,8 @@ class Bird(miniworlds.Actor):
         self.world.shots.inc()
 
     def act(self):
-        if "bottom" in self.detect_borders() or "right" in self.detect_borders():
+        borders = self.detect_borders()
+        if "bottom" in borders or "right" in borders:
             self.remove()
 
 def main():

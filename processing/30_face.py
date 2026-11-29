@@ -1,5 +1,4 @@
 from miniworlds import *
-import random
 world = World(100,100)
 Circle.from_center((50,50),50)
 Arc.from_center((50,80),40,20, 180, 360)

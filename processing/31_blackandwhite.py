@@ -1,5 +1,4 @@
 from miniworlds import *
-import random
 world = World(100,100)
 a = Rectangle((10,10),40,40)
 a.fill_color = (0,0,0)

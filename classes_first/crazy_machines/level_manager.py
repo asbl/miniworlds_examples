@@ -3,8 +3,7 @@ import levels
 
 class LevelManager:
     def __init__(self):
-        """LevelFelix1(self), LevelBruno1(self),"""
-        print("init levels...")
+        """Create all levels in their intended order."""
         self.levels = [
             levels.Level1(self),
             levels.Level2(self),

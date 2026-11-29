@@ -9,7 +9,6 @@ from objects import (
     RectObjectFactory,
     Wheel,
 )
-import time
 
 
 class LevelBase(miniworlds_physics.PhysicsWorld):
@@ -39,7 +38,6 @@ class LevelBase(miniworlds_physics.PhysicsWorld):
         self.end_marker = miniworlds.Circle((-100, -100))
         self.end_marker.color = (0, 200, 0)
         self.end_marker.physics.simulation = None
-        self.number = ((0, 10), 100)
 
         @self.end_marker.register
         def on_detecting_actor(self, other):
@@ -100,19 +98,16 @@ class LevelBase(miniworlds_physics.PhysicsWorld):
 
 class Level1(LevelBase):
     def on_setup(self):
-        print("setup Level ", self, " started")
         super().on_setup()
         line_factory = LineFactory(self, 100)
         line_factory.add_to_level(3)
         self.selected_object = line_factory
         self.start_marker.center = (100, 100)
         self.end_marker.center = (200, 200)
-        print("setup level ", self, " completed")
 
 
 class Level2(LevelBase):
     def on_setup(self):
-        print("setup Level 2")
         super().on_setup()
         line_factory = LineFactory(self, 100)
         line_factory.add_to_level(3)
@@ -124,7 +119,6 @@ class Level2(LevelBase):
 
 class Level3(LevelBase):
     def on_setup(self):
-        print("setup Level 3")
         super().on_setup()
         rect_factory = RectObjectFactory(self, 100)
         rect_factory.add_to_level(3)
@@ -137,7 +131,6 @@ class Level3(LevelBase):
 
 class Level4(LevelBase):
     def on_setup(self):
-        print("setup Level 3")
         super().on_setup()
         c = miniworlds.Circle((20, 50), 10)
         p = miniworlds.Point((100, 100))
@@ -152,7 +145,6 @@ class Level4(LevelBase):
 
 class Level5(LevelBase):
     def on_setup(self):
-        print("setup Level 3")
         super().on_setup()
         c = miniworlds.Circle((300, 100), 10)
         pin_joint_factory = PinJointFactory(self, 100, c)
@@ -167,7 +159,6 @@ class Level5(LevelBase):
 
 class Level6(LevelBase):
     def on_setup(self):
-        print("setup Level 3")
         super().on_setup()
         cloud_factory = CloudFactory(self, 100)
         cloud_factory.add_to_level(1)
@@ -179,7 +170,6 @@ class Level6(LevelBase):
 
 class Level7(LevelBase):
     def on_setup(self):
-        print("setup Level 3")
         super().on_setup()
         line_obj = LineFactory(self, 100)
         line_obj.add_to_level(1)
@@ -199,7 +189,6 @@ class Level7(LevelBase):
 
 class Level8(LevelBase):
     def on_setup(self):
-        print("setup Level 3")
         super().on_setup()
         line_factory = LineFactory(self, 40)
         line_factory.add_to_level(3)

@@ -1,5 +1,4 @@
 from miniworlds import *
-import random
 world = World(100,100)
 
 circle = Circle((50,50), 20)

@@ -78,7 +78,6 @@ class ObjectFactory:
 
     def add_to_level(self, max_objects):
         self.selector_label.world = self.world.toolbar
-        print("world", self.world)
         self.world.objects.append(self)
         self.max_objects = max_objects
         self.selector_label.set(self.max_objects)
@@ -149,11 +148,8 @@ class PinJointFactory(ObjectFactory):
         self.world.connect(c, self.anchor)
 
     def valid_placement(self, mouse_pos):
-        return (
-            self.world.distance_to(mouse_pos, self.anchor.position)
-            and self.world.distance_to(mouse_pos, self.anchor.position) < 100
-            and self.selector_label.get_value() > 0
-        )
+        distance = self.world.distance_to(mouse_pos, self.anchor.position)
+        return bool(distance) and distance < 100 and self.selector_label.get_value() > 0
 
 
 class Cloud(miniworlds.Actor):
@@ -213,7 +209,7 @@ class Wheel:
                 (position[0], position[1] - size / 2),
             )
             line.direction = 0 + ((180 / count) * i)
-            line.border_color = (255, 255, 360 / count)
+            line.border_color = (255, 255, int(360 / count))
 
             @line.register
             def act(self):

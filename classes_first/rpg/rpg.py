@@ -149,6 +149,7 @@ class Fireplace(miniworlds.Actor):
 
     def burn(self):
         if not self.burning:
+            self.burning = True
             self.world.play_sound("sounds/fireplace.wav")
             self.switch_costume(self.costume_burned)
             self.costume.is_animated = True

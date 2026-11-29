@@ -37,7 +37,6 @@ def on_key_down(self, keys):
     """Shoot, if downtime > 100
     """
     if " " in keys and self.downtime > 100:
-        position = aircraft.center
         position = (aircraft.center[0], aircraft.center[1] - 20)
         bullet = Circle(position)
         self.downtime = 0
@@ -49,6 +48,7 @@ def on_key_down(self, keys):
         @bullet.register
         def on_detecting_actor(self, other):
             if other in self.world.enemies:
+                self.world.enemies.remove(other)
                 other.remove()
                 self.remove()
 

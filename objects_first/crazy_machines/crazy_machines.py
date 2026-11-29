@@ -1,6 +1,5 @@
 import miniworlds
 import miniworlds_physics
-import random
 
 world = miniworlds_physics.PhysicsWorld(400, 400)
 toolbar = world.layout.add_right(miniworlds.Toolbar(), size=200)

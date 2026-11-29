@@ -69,9 +69,7 @@ class Ball(Circle):
         self.impulse(160, 2500)
 
     def on_touching_line(self, line, collision):
-        #print("touching line ", line, collision, self.world.left)
         if line == self.world.left:
-            #print("inc points")
             self.world.points_right.inc()
         if line == self.world.right:
             self.world.points_left.inc()

@@ -23,5 +23,4 @@ for _ in range(200):
     
     rect.color = (r, g, b, alpha)
     
-print("I did it, Babe")
 world.run()

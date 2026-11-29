@@ -41,7 +41,6 @@ class Player(Actor):
         self.undo_move()
         
     def on_key_down(self, keys):
-        global r01
         if "space" in keys:
             if self.detect(Door):
                 setup_room(rooms[1])
@@ -68,9 +67,9 @@ def setup_room(room):
             x = j
             y = i
             if room[i][j] == "w":
-                t = Wall((x, y))
+                Wall((x, y))
             if room[i][j] == "d":
-                d = Door((x, y)                )
+                Door((x, y))
                 
 player = Player((0, 0))
 world.run()
