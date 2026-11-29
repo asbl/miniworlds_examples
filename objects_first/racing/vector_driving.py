@@ -16,9 +16,7 @@ sensor.visible = True # set to True, to show sensor
 sensor.radius = 10
 time = 0
 
-tester = None # Test
 def create_tile(position, type):
-    global obstacles, tester
     tile = Actor(position)
     if type == "topleft":
         tile.add_costume("images/road-topleft.png")
@@ -66,8 +64,6 @@ def create_tile(position, type):
     tile.origin = "topleft"
     tile.size = (100,100)
     tile.costume.set_mode(mode="scale")
-    for obstacle in obstacles:
-        obstacle.is_blocking = True
 
 create_tile((0,0), "topleft")
 create_tile((100,0), "leftright")
@@ -81,6 +77,11 @@ create_tile((100,300), "leftright")
 create_tile((0,300), "bottomleft")
 create_tile((0,200), "topbottom")
 create_tile((0,100), "topbottom")
+
+# Set the flag once, after all tiles have been created.
+for obstacle in obstacles:
+    obstacle.is_blocking = True
+
 # uncomment the following lines to show borders of track
 #for obstacle in obstacles:
 #    obstacle.visible = False
@@ -100,7 +101,6 @@ state = "start"
 
 @player.register
 def act(self):
-    global tester
     self.direction = self.vector
     self.move_vector(self.vector)
 
@@ -127,7 +127,6 @@ def on_detecting_actor(self, other):
     if other in obstacles:
         player.vector.multiply(0.2)
         self.watch_actor.undo_move()
-    global checkpoint
 
 @world.register
 def act(self):

@@ -24,7 +24,6 @@ def act(self):
 def act(self):
     v1 = Vector.from_actors(player, flee)
     if  v1.length() < 100:
-        v1 = Vector.from_actors(player, flee)
         v2 = v1.normalize().multiply(flee_speed)
         flee.move_vector(v2)
         

@@ -3,7 +3,7 @@ from miniworlds import *
 world = World(600,400)
 world.add_background("images/sunflower.jpg")
 arr = world.background.to_colors_array()
-arr_new = arr.copy()
+
 def brightness(r, g, b):
     return (int(r) + int(g) + int(b)) / 3
 

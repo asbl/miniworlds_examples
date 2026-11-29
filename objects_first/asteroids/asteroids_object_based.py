@@ -6,8 +6,6 @@ world.add_background("images/galaxy.jpg")
 asteroids = []
 for i in range(10):
     asteroid = Actor(
-        # The `position` attribute in the code snippet you provided is setting the initial position of
-        # the asteroids within the game world.
         position=(
             random.randint(30, world.width - 30),
             random.randint(30, world.height - 30),
@@ -30,6 +28,29 @@ player = Actor(position=(40, 40))
 player.add_costume("images/ship.png")
 player.size = (30, 30)
 player.costume.orientation = -90
+
+
+def create_explosion(position):
+    explosion = Actor(position)
+    explosion.size = (128, 128)
+    explosion.add_costume()
+    explosion.costume.add_images(
+        [
+            "images/explosion00.png",
+            "images/explosion01.png",
+            "images/explosion02.png",
+            "images/explosion03.png",
+            "images/explosion04.png",
+            "images/explosion05.png",
+            "images/explosion06.png",
+            "images/explosion07.png",
+            "images/explosion08.png",
+        ]
+    )
+    explosion.costume.animation_speed = 10
+    explosion.costume.is_animated = True
+    world.sound.play("sounds/explosion.wav")
+    ActionTimer(24, explosion.remove)
 
 
 @player.register
@@ -69,52 +90,14 @@ def on_key_down_space(self):
     def on_detecting(self, other):
         if other in asteroids:
             other.remove()
-            explosion = Actor((self.position[0] + 40, self.position[1] + 40))
-            explosion.size = (128, 128)
-            explosion.add_costume()
-            explosion.costume.add_images(
-                [
-                    "images/explosion00.png",
-                    "images/explosion01.png",
-                    "images/explosion02.png",
-                    "images/explosion03.png",
-                    "images/explosion04.png",
-                    "images/explosion05.png",
-                    "images/explosion06.png",
-                    "images/explosion07.png",
-                    "images/explosion08.png",
-                ]
-            )
-            explosion.costume.animation_speed = 10
-            explosion.costume.is_animated = True
-            world.sound.play("sounds/explosion.wav")
-            ActionTimer(24, explosion.remove)
+            create_explosion((self.position[0] + 40, self.position[1] + 40))
             self.remove()
 
 
 @player.register
 def on_detecting_actor(self, token):
     if token in asteroids:
-        explosion = Actor((self.position[0] + 40, self.position[1] + 40))
-        explosion.size = (128, 128)
-        explosion.add_costume()
-        explosion.costume.add_images(
-            [
-                "images/explosion00.png",
-                "images/explosion01.png",
-                "images/explosion02.png",
-                "images/explosion03.png",
-                "images/explosion04.png",
-                "images/explosion05.png",
-                "images/explosion06.png",
-                "images/explosion07.png",
-                "images/explosion08.png",
-            ]
-        )
-        explosion.costume.animation_speed = 10
-        explosion.costume.is_animated = True
-        ActionTimer(24, explosion.remove)
-        world.sound.play("sounds/explosion.wav")
+        create_explosion((self.position[0] + 40, self.position[1] + 40))
         self.remove()
 
 

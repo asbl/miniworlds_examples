@@ -9,10 +9,6 @@ p1.size = (40, 40)
 p1.physics.density = 50
 
 @p1.register
-def on_key_pressed_space(self):
-    print("space")
-    
-@p1.register
 def on_key_pressed_w(self):
     self.move(2)
 @p1.register

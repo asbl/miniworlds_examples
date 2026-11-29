@@ -153,8 +153,8 @@ def act(self):
 
 @player.register_message("burn")
 def burn_torch(self, sender):
-    print("BURN?")
     if not fireplace.burning:
+        fireplace.burning = True
         fireplace.world.sound.play("sounds/fireplace.wav")
         fireplace.switch_costume(fireplace.costume_burned)
         fireplace.costume.is_animated = True
@@ -199,7 +199,6 @@ def on_key_down_d(self):
 @player.register_message("Torch")
 def light_fireplace(self, data):
     global torch_button
-    print("light")
     found_actors = player.detect_all()
     if fireplace in found_actors:
         self.world.console.newline("You light the fireplace.")

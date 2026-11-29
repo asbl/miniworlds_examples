@@ -31,11 +31,8 @@ class RedBaronWorld(World):
         self.ground_level = self.height - 85
         self.plane = Plane((100, self.height / 2))
 
-        enemies = []
         for _ in range(nr_enemies):
-            enemy = Enemy()
-            enemy.reset()
-            enemies.append(enemy)
+            Enemy().reset()
 
     def act(self):
         for back in self.backs:
@@ -95,7 +92,6 @@ class Bullet(Actor):
         self.x = self.world.plane.x
         self.y = self.world.plane.y
         self.speed = 25
-        self.fire = False
 
     def act(self):
         self.x += self.speed

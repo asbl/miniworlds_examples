@@ -1,5 +1,4 @@
 from miniworlds import *
-import random
 world = World(100,100)
 bg = Circle.from_center((50,50),50)
 bg.fill_color = (0,0,0)

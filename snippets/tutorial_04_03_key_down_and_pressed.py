@@ -14,6 +14,6 @@ player2.add_costume("images/player.png")
 player2.costume.orientation = -90 
 @player2.register
 def on_key_pressed_s(self):
-    player2.y = player2.y - 1
+    player2.y = player2.y + 1
     
 world.run()

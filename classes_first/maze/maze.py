@@ -1,6 +1,5 @@
 import miniworlds
 
-has_key = False
 world = miniworlds.TiledWorld(8, 8)
 world.tile_size = 64
 world.add_background((0,0,0,255))
@@ -9,6 +8,7 @@ class Player(miniworlds.Actor):
     def on_setup(self):
         self.add_costume("player")
         self.layer = 1
+        self.has_key = False
 
     def on_key_down(self, keys):
         if "UP" in keys:
@@ -23,7 +23,12 @@ class Player(miniworlds.Actor):
             self.undo_move()
             
     def on_detecting_key(self, other):
-        other.get_key()
+        self.has_key = True
+        other.remove()
+
+    def on_detecting_door(self, other):
+        if self.has_key and not other.open:
+            other.open_door()
         
 class Wall(miniworlds.Actor):
     def on_setup(self):
@@ -37,7 +42,6 @@ class Enemy(miniworlds.Actor):
         
     def act(self):
         self.move(self.velocity)
-        print(self.detect(Wall), self.position)
         if self.detect(Wall):
             self.undo_move()
             self.velocity = - self.velocity
@@ -62,10 +66,7 @@ class Key(miniworlds.Actor):
         self.add_costume("key")
         self.layer = 1
         
-    def get_key(self):
-        global has_key
-        has_key = True
-        self.remove()
+
         
             
 tiles = [None, Wall, Player, Enemy, Key, Door]
@@ -83,15 +84,13 @@ maze = [
 
 @world.register
 def on_setup(self):
-    print("setup world")
     for row in range(len(maze)):
         for column in range(len(maze[row])):
             x = column
             y = row
-            print("add actor", maze, row, column)
             actor_cls = tiles[maze[row][column]]
             if actor_cls:
-                t = actor_cls((x, y))
+                actor_cls((x, y))
             
 
 world.run()
