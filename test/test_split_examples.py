@@ -25,6 +25,8 @@ def test_manifest_is_valid_and_complete():
     for item in manifest["examples"]:
         assert item["category"] in {"classes_first", "objects_first", "processing", "pyodide", "snippets"}
         assert (ROOT / item["path"]).is_dir()
+        # Eine echte Lizenz, kein Platzhalter: die Lizenz wird aus den Dateien gelesen
+        assert "siehe" not in item["license"].lower()
 
 
 def test_git_blob_sha_matches_git():
@@ -34,6 +36,21 @@ def test_git_blob_sha_matches_git():
         ["git", "hash-object", "--stdin"], input=data, text=False
     ).decode().strip()
     assert split.git_blob_sha(data) == expected
+
+
+def test_resolved_license_reads_from_files():
+    split = _load_script()
+    base = {
+        "repo": "https://github.com/asbl/miniworlds-ex-x",
+        "category": "classes_first",
+        "title": "x",
+    }
+    # Platzhalter -> Lizenz wird aus den Dateien gelesen (Repo-Wurzel: MIT)
+    assert split.resolved_license({**base, "path": "classes_first/rpg", "license": "siehe LICENSE.md im Repo"}) == "MIT"
+    # Lizenzdatei im Beispiel selbst gewinnt (flappy: Medien unter CC BY-NC)
+    assert split.resolved_license({**base, "path": "classes_first/flappy", "license": "siehe LICENSE.md im Repo"}) == "CC BY-NC"
+    # Eine echte Lizenz im Manifest bleibt stehen
+    assert split.resolved_license({**base, "path": "classes_first/angry", "license": "CC BY-NC"}) == "CC BY-NC"
 
 
 def test_generated_files_contain_readme_license_and_sources():

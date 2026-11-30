@@ -36,10 +36,53 @@ EXAMPLE_BRANCH = "main"
 SKIP_DIRS = {"__pycache__", ".git", ".vscode"}
 SKIP_SUFFIXES = (".pyc", ".pyo")
 
+LICENSE_PATTERNS = [
+    ("CC0", ("cc0", "creative commons zero")),
+    ("CC BY-SA", ("cc by-sa", "attribution-sharealike")),
+    ("CC BY-NC", ("cc by-nc", "attribution-noncommercial")),
+    ("CC BY", ("cc by", "attribution 4.0")),
+    ("Apache-2.0", ("apache license",)),
+    ("MIT", ("mit license", "permission is hereby granted, free of charge")),
+    ("GPL", ("gnu general public license",)),
+]
+# asset_licenses beschreibt Medien-Ausnahmen, nicht die Code-Lizenz
+LICENSE_FILENAMES = ("license", "licence", "copying")
+
 
 # ---------------------------------------------------------------------------
 # Pure helpers (unit-tested in test/test_split_examples.py)
 # ---------------------------------------------------------------------------
+
+def _license_text(directory: Path, recursive: bool) -> str:
+    paths = directory.rglob("*") if recursive else directory.iterdir()
+    text = ""
+    for path in paths:
+        if path.is_file() and path.name.lower().startswith(LICENSE_FILENAMES) and path.stat().st_size < 200_000:
+            text += path.read_text(encoding="utf-8", errors="replace") + "\n"
+    return text
+
+
+def detect_license(directory: Path, recursive: bool = True) -> str:
+    """Read the license from the license files in `directory` (its own, or the repo root)."""
+    low = _license_text(directory, recursive).lower()
+    for label, needles in LICENSE_PATTERNS:
+        if any(needle in low for needle in needles):
+            return label
+    return ""
+
+
+def resolved_license(spec: dict) -> str:
+    """The license shown in the gallery and README.
+
+    The manifest wins when it names a real license; a placeholder
+    ("siehe LICENSE.md im Repo") is replaced by the license read from the
+    example's own license files, then from the repository root.
+    """
+    declared = (spec.get("license") or "").strip()
+    if declared and not declared.lower().startswith(("siehe license", "siehe github")):
+        return declared
+    return detect_license(ROOT / spec["path"]) or detect_license(ROOT, recursive=False) or declared
+
 
 def load_manifest(path: Path = MANIFEST) -> dict:
     """Load and validate examples.json."""
@@ -90,7 +133,7 @@ def readme_text(spec: dict, source_sha: str, main_file: str | None) -> str:
         "",
         "## Lizenz",
         "",
-        f"{spec['license']}. Details in `LICENSE.md` sowie in mitgelieferten "
+        f"{resolved_license(spec)}. Details in `LICENSE.md` sowie in mitgelieferten "
         "Lizenzdateien des Beispiels. Hinweise zu Medien: "
         f"{source}/blob/{source_sha}/ASSET_LICENSES.md",
         "",
@@ -151,7 +194,7 @@ def gallery_json(manifest: dict, commits: dict[str, str]) -> str:
                 "path": "examples/" + spec.get("gallery_path", spec["path"]),
                 "repo_url": spec["repo"] + ".git",
                 "commit": commits.get(spec["repo"], ""),
-                "license": spec["license"],
+                "license": resolved_license(spec),
                 "description": (
                     f"Beispiel „{spec['title']}“ (Kategorie {spec['category']}) "
                     "aus miniworlds_examples"

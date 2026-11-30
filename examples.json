@@ -14,14 +14,14 @@
       "repo": "https://github.com/asbl/miniworlds-ex-classes-first-asteroids",
       "category": "classes_first",
       "title": "asteroids",
-      "license": "siehe LICENSE.md im Repo"
+      "license": "MIT"
     },
     {
       "path": "classes_first/crazy_machines",
       "repo": "https://github.com/asbl/miniworlds-ex-classes-first-crazy-machines",
       "category": "classes_first",
       "title": "crazy machines",
-      "license": "siehe LICENSE.md im Repo"
+      "license": "MIT"
     },
     {
       "path": "classes_first/flappy",
@@ -35,70 +35,70 @@
       "repo": "https://github.com/asbl/miniworlds-ex-classes-first-jumpandrun",
       "category": "classes_first",
       "title": "jumpandrun",
-      "license": "siehe LICENSE.md im Repo"
+      "license": "MIT"
     },
     {
       "path": "classes_first/maze",
       "repo": "https://github.com/asbl/miniworlds-ex-classes-first-maze",
       "category": "classes_first",
       "title": "maze",
-      "license": "siehe LICENSE.md im Repo"
+      "license": "MIT"
     },
     {
       "path": "classes_first/pong",
       "repo": "https://github.com/asbl/miniworlds-ex-classes-first-pong",
       "category": "classes_first",
       "title": "pong",
-      "license": "siehe LICENSE.md im Repo"
+      "license": "MIT"
     },
     {
       "path": "classes_first/red_baron",
       "repo": "https://github.com/asbl/miniworlds-ex-classes-first-red-baron",
       "category": "classes_first",
       "title": "red baron",
-      "license": "siehe LICENSE.md im Repo"
+      "license": "MIT"
     },
     {
       "path": "classes_first/rpg",
       "repo": "https://github.com/asbl/miniworlds-ex-classes-first-rpg",
       "category": "classes_first",
       "title": "rpg",
-      "license": "siehe LICENSE.md im Repo"
+      "license": "MIT"
     },
     {
       "path": "objects_first/aircrafts",
       "repo": "https://github.com/asbl/miniworlds-ex-objects-first-aircrafts",
       "category": "objects_first",
       "title": "aircrafts",
-      "license": "siehe LICENSE.md im Repo"
+      "license": "MIT"
     },
     {
       "path": "objects_first/asteroids",
       "repo": "https://github.com/asbl/miniworlds-ex-objects-first-asteroids",
       "category": "objects_first",
       "title": "asteroids",
-      "license": "siehe LICENSE.md im Repo"
+      "license": "MIT"
     },
     {
       "path": "objects_first/crazy_machines",
       "repo": "https://github.com/asbl/miniworlds-ex-objects-first-crazy-machines",
       "category": "objects_first",
       "title": "crazy machines",
-      "license": "siehe LICENSE.md im Repo"
+      "license": "MIT"
     },
     {
       "path": "objects_first/dialogs",
       "repo": "https://github.com/asbl/miniworlds-ex-objects-first-dialogs",
       "category": "objects_first",
       "title": "dialogs",
-      "license": "siehe LICENSE.md im Repo"
+      "license": "MIT"
     },
     {
       "path": "objects_first/drawing",
       "repo": "https://github.com/asbl/miniworlds-ex-objects-first-drawing",
       "category": "objects_first",
       "title": "drawing",
-      "license": "siehe LICENSE.md im Repo"
+      "license": "MIT"
     },
     {
       "path": "objects_first/flappy",
@@ -112,35 +112,35 @@
       "repo": "https://github.com/asbl/miniworlds-ex-objects-first-geometry-soccer",
       "category": "objects_first",
       "title": "geometry soccer",
-      "license": "siehe LICENSE.md im Repo"
+      "license": "MIT"
     },
     {
       "path": "objects_first/racing",
       "repo": "https://github.com/asbl/miniworlds-ex-objects-first-racing",
       "category": "objects_first",
       "title": "racing",
-      "license": "siehe LICENSE.md im Repo"
+      "license": "MIT"
     },
     {
       "path": "objects_first/rpg",
       "repo": "https://github.com/asbl/miniworlds-ex-objects-first-rpg",
       "category": "objects_first",
       "title": "rpg",
-      "license": "siehe LICENSE.md im Repo"
+      "license": "MIT"
     },
     {
       "path": "objects_first/solar",
       "repo": "https://github.com/asbl/miniworlds-ex-objects-first-solar",
       "category": "objects_first",
       "title": "solar",
-      "license": "siehe LICENSE.md im Repo"
+      "license": "MIT"
     },
     {
       "path": "objects_first/top_down_geometry_shooter",
       "repo": "https://github.com/asbl/miniworlds-ex-objects-first-top-down-geometry-shooter",
       "category": "objects_first",
       "title": "top down geometry shooter",
-      "license": "siehe LICENSE.md im Repo"
+      "license": "MIT"
     },
     {
       "path": "processing",
@@ -148,7 +148,7 @@
       "repo": "https://github.com/asbl/miniworlds-ex-processing",
       "category": "processing",
       "title": "processing",
-      "license": "siehe LICENSE.md im Repo"
+      "license": "MIT"
     },
     {
       "path": "pyodide",
@@ -156,7 +156,7 @@
       "repo": "https://github.com/asbl/miniworlds-ex-pyodide",
       "category": "pyodide",
       "title": "pyodide",
-      "license": "siehe LICENSE.md im Repo"
+      "license": "MIT"
     },
     {
       "path": "snippets",
@@ -164,7 +164,7 @@
       "repo": "https://github.com/asbl/miniworlds-ex-snippets",
       "category": "snippets",
       "title": "snippets",
-      "license": "siehe LICENSE.md im Repo"
+      "license": "MIT"
     }
   ]
 }
