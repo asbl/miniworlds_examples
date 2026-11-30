@@ -1,0 +1,3 @@
+[project]
+name = "RPG"
+entry = "main.py"

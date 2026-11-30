@@ -20,10 +20,10 @@ def _load_script():
 def test_manifest_is_valid_and_complete():
     split = _load_script()
     manifest = split.load_manifest()
-    assert len(manifest["examples"]) == 23
-    assert len({item["repo"] for item in manifest["examples"]}) == 23
+    assert len(manifest["examples"]) == 21
+    assert len({item["repo"] for item in manifest["examples"]}) == 21
     for item in manifest["examples"]:
-        assert item["category"] in {"classes_first", "objects_first", "processing", "pyodide", "snippets"}
+        assert item["category"] in {"classes_first", "objects_first", "processing"}
         assert (ROOT / item["path"]).is_dir()
 
 
@@ -47,8 +47,9 @@ def test_generated_files_contain_readme_license_and_sources():
         "source": "https://github.com/asbl/miniworlds_examples",
     }
     files = split.generated_files(spec, "abc123")
-    assert "crazy_machines.py" in files
-    assert "objects.py" in files
+    assert "main.py" in files
+    assert "project.toml" in files
+    assert "classes/ObjectFactory.py" in files
     assert "README.md" in files
     assert "LICENSE.md" in files
     readme = files["README.md"].decode("utf-8")
@@ -58,7 +59,7 @@ def test_generated_files_contain_readme_license_and_sources():
     assert not any(name.endswith(".pyc") for name in files)
 
 
-def test_source_files_at_ref_matches_working_tree():
+def test_source_files_at_ref_reads_tracked_files():
     split = _load_script()
     spec = {
         "path": "classes_first/crazy_machines",
@@ -69,10 +70,22 @@ def test_source_files_at_ref_matches_working_tree():
         "source": "https://github.com/asbl/miniworlds_examples",
     }
     from_ref = split.source_files_at_ref(spec, "HEAD")
-    from_tree = split.generated_files(spec, "abc123")
     assert from_ref
+    assert not any(path.endswith((".pyc", ".pyo")) for path in from_ref)
+    assert not any("__pycache__" in Path(path).parts for path in from_ref)
     for path, data in from_ref.items():
-        assert from_tree[path] == data, path
+        tracked = subprocess.check_output(
+            ["git", "-C", str(ROOT), "show", f"HEAD:{spec['path']}/{path}"]
+        )
+        assert tracked == data, path
+
+
+def test_manifest_at_ref_reads_titles_from_ref():
+    split = _load_script()
+    committed = json.loads(
+        subprocess.check_output(["git", "-C", str(ROOT), "show", "HEAD:examples.json"])
+    )
+    assert split.manifest_at_ref("HEAD") == committed
 
 
 def test_tree_diff_detects_added_changed_and_removed():
@@ -93,9 +106,26 @@ def test_gallery_catalog_is_complete():
     catalog = json.loads(split.gallery_json(manifest, {**commits, "source": "abc123"}))
     assert catalog["generated_by"] == "scripts/split_examples.py"
     assert catalog["source_commit"] == "abc123"
-    assert len(catalog["examples"]) == 23
+    assert len(catalog["examples"]) == 21
     first = catalog["examples"][0]
     assert first["name"] == "miniworlds-ex-classes-first-angry"
     assert first["path"] == "examples/classes_first/angry"
     assert first["repo_url"].endswith(".git")
     assert first["commit"] == "0" * 40
+
+
+def test_gallery_diff_removes_submodules_of_removed_examples():
+    split = _load_script()
+    repo = "https://github.com/asbl/miniworlds-ex-classes-first-angry"
+    manifest = {"examples": [{"path": "classes_first/angry", "repo": repo}]}
+    tree = {
+        "tree": [
+            {"path": "examples/classes_first/angry", "type": "commit", "sha": "a" * 40},
+            {"path": "examples/snippets/snippets", "type": "commit", "sha": "b" * 40},
+            {"path": "gallery.json", "type": "blob", "sha": "c" * 40},
+        ]
+    }
+    split.api = lambda method, url, payload=None: tree
+    diff = split._gallery_diff("https://github.com/asbl/miniworlds_gallery", manifest,
+                               {repo: "a" * 40}, "catalog")
+    assert diff["pinned"] == {"examples/snippets/snippets": None}

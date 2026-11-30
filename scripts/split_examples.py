@@ -8,7 +8,7 @@ them by hand, change the source here and publish a tag instead.
 Usage::
 
     python3 scripts/split_examples.py --check              # CI: detect drift
-    python3 scripts/split_examples.py --publish            # sync the 23 repos
+    python3 scripts/split_examples.py --publish            # sync the 21 repos
     python3 scripts/split_examples.py --publish --update-gallery
     python3 scripts/split_examples.py --check --gallery-json gallery.json
 
@@ -41,9 +41,7 @@ SKIP_SUFFIXES = (".pyc", ".pyo")
 # Pure helpers (unit-tested in test/test_split_examples.py)
 # ---------------------------------------------------------------------------
 
-def load_manifest(path: Path = MANIFEST) -> dict:
-    """Load and validate examples.json."""
-    manifest = json.loads(path.read_text(encoding="utf-8"))
+def _validate_manifest(manifest: dict) -> dict:
     examples = manifest.get("examples")
     if not examples:
         raise ValueError("examples.json contains no examples")
@@ -51,10 +49,26 @@ def load_manifest(path: Path = MANIFEST) -> dict:
     repos = [item["repo"] for item in examples]
     if len(set(paths)) != len(paths) or len(set(repos)) != len(repos):
         raise ValueError("examples.json contains duplicate paths or repositories")
-    for item in examples:
+    return manifest
+
+
+def load_manifest(path: Path = MANIFEST) -> dict:
+    """Load and validate examples.json from the working tree."""
+    manifest = _validate_manifest(json.loads(path.read_text(encoding="utf-8")))
+    for item in manifest["examples"]:
         if not (ROOT / item["path"]).is_dir():
             raise ValueError(f"missing source directory: {item['path']}")
     return manifest
+
+
+def manifest_at_ref(ref: str) -> dict:
+    """Read examples.json from a git ref (used by --check --source-ref).
+
+    Titles and the example list live in the manifest, so a drift check against
+    a published tag must not mix the tag's files with the current manifest.
+    """
+    data = subprocess.check_output(["git", "-C", str(ROOT), "show", f"{ref}:examples.json"])
+    return _validate_manifest(json.loads(data))
 
 
 def git_blob_sha(data: bytes) -> str:
@@ -245,6 +259,16 @@ def remote_tree(repo_url: str, branch: str) -> dict[str, str]:
     }
 
 
+def remote_submodules(repo_url: str, branch: str) -> set[str]:
+    """Gitlink paths in a repository (the gallery's example submodules)."""
+    url = repo_api(repo_url, f"/git/trees/{branch}?recursive=1")
+    return {
+        entry["path"]
+        for entry in api("GET", url).get("tree", [])
+        if entry["type"] == "commit"
+    }
+
+
 def branch_head(repo_url: str, branch: str) -> tuple[str, str]:
     """Return (commit_sha, tree_sha) of a branch."""
     ref = api("GET", repo_api(repo_url, f"/git/ref/heads/{branch}"))
@@ -328,10 +352,14 @@ def _gallery_diff(
     remote = remote_tree(gallery, GALLERY_BRANCH)
     catalog_blob = git_blob_sha(catalog.encode("utf-8"))
     pinned = {}
+    expected = {"examples/" + spec.get("gallery_path", spec["path"]) for spec in manifest["examples"]}
     for spec in manifest["examples"]:
         path = "examples/" + spec.get("gallery_path", spec["path"])
         if remote.get(path) != commits[spec["repo"]]:
             pinned[path] = commits[spec["repo"]]
+    # Examples removed from the manifest must not stay in the gallery.
+    for path in remote_submodules(gallery, GALLERY_BRANCH) - expected:
+        pinned[path] = None
     return {
         "catalog": remote.get("gallery.json") != catalog_blob,
         "pinned": pinned,
@@ -358,7 +386,7 @@ def main() -> int:
                              "instead of the working tree")
     args = parser.parse_args()
 
-    manifest = load_manifest()
+    manifest = manifest_at_ref(args.source_ref) if args.source_ref else load_manifest()
     sha = resolve_ref(args.source_ref) if args.source_ref else source_sha()
     publishing = args.publish or args.update_gallery
     drift = False
