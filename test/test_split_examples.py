@@ -80,6 +80,14 @@ def test_source_files_at_ref_reads_tracked_files():
         assert tracked == data, path
 
 
+def test_manifest_at_ref_reads_titles_from_ref():
+    split = _load_script()
+    committed = json.loads(
+        subprocess.check_output(["git", "-C", str(ROOT), "show", "HEAD:examples.json"])
+    )
+    assert split.manifest_at_ref("HEAD") == committed
+
+
 def test_tree_diff_detects_added_changed_and_removed():
     split = _load_script()
     expected = {"a.txt": "1", "b.txt": "2", "c.txt": "3"}
