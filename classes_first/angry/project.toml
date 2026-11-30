@@ -1,0 +1,6 @@
+[project]
+name = "Angry Birds"
+entry = "main.py"
+
+[packages]
+requires = ["miniworlds_physics"]

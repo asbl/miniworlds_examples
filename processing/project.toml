@@ -1,0 +1,3 @@
+[project]
+name = "Processing-Beispiele"
+entry = "main.py"

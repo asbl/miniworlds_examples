@@ -8,7 +8,7 @@ them by hand, change the source here and publish a tag instead.
 Usage::
 
     python3 scripts/split_examples.py --check              # CI: detect drift
-    python3 scripts/split_examples.py --publish            # sync the 23 repos
+    python3 scripts/split_examples.py --publish            # sync the 21 repos
     python3 scripts/split_examples.py --publish --update-gallery
     python3 scripts/split_examples.py --check --gallery-json gallery.json
 
@@ -245,6 +245,16 @@ def remote_tree(repo_url: str, branch: str) -> dict[str, str]:
     }
 
 
+def remote_submodules(repo_url: str, branch: str) -> set[str]:
+    """Gitlink paths in a repository (the gallery's example submodules)."""
+    url = repo_api(repo_url, f"/git/trees/{branch}?recursive=1")
+    return {
+        entry["path"]
+        for entry in api("GET", url).get("tree", [])
+        if entry["type"] == "commit"
+    }
+
+
 def branch_head(repo_url: str, branch: str) -> tuple[str, str]:
     """Return (commit_sha, tree_sha) of a branch."""
     ref = api("GET", repo_api(repo_url, f"/git/ref/heads/{branch}"))
@@ -328,10 +338,14 @@ def _gallery_diff(
     remote = remote_tree(gallery, GALLERY_BRANCH)
     catalog_blob = git_blob_sha(catalog.encode("utf-8"))
     pinned = {}
+    expected = {"examples/" + spec.get("gallery_path", spec["path"]) for spec in manifest["examples"]}
     for spec in manifest["examples"]:
         path = "examples/" + spec.get("gallery_path", spec["path"])
         if remote.get(path) != commits[spec["repo"]]:
             pinned[path] = commits[spec["repo"]]
+    # Examples removed from the manifest must not stay in the gallery.
+    for path in remote_submodules(gallery, GALLERY_BRANCH) - expected:
+        pinned[path] = None
     return {
         "catalog": remote.get("gallery.json") != catalog_blob,
         "pinned": pinned,

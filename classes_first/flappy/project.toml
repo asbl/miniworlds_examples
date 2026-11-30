@@ -1,0 +1,6 @@
+[project]
+name = "Flappy Bird"
+entry = "main.py"
+
+[packages]
+requires = ["miniworlds_physics"]

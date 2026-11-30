@@ -1,0 +1,6 @@
+[project]
+name = "Pong"
+entry = "main.py"
+
+[packages]
+requires = ["miniworlds_physics"]

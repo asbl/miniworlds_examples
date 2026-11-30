@@ -6,63 +6,63 @@
       "path": "classes_first/angry",
       "repo": "https://github.com/asbl/miniworlds-ex-classes-first-angry",
       "category": "classes_first",
-      "title": "angry",
+      "title": "Angry Birds",
       "license": "CC BY-NC"
     },
     {
       "path": "classes_first/asteroids",
       "repo": "https://github.com/asbl/miniworlds-ex-classes-first-asteroids",
       "category": "classes_first",
-      "title": "asteroids",
+      "title": "Asteroids",
       "license": "siehe LICENSE.md im Repo"
     },
     {
       "path": "classes_first/crazy_machines",
       "repo": "https://github.com/asbl/miniworlds-ex-classes-first-crazy-machines",
       "category": "classes_first",
-      "title": "crazy machines",
+      "title": "Crazy Machines",
       "license": "siehe LICENSE.md im Repo"
     },
     {
       "path": "classes_first/flappy",
       "repo": "https://github.com/asbl/miniworlds-ex-classes-first-flappy",
       "category": "classes_first",
-      "title": "flappy",
+      "title": "Flappy Bird",
       "license": "CC BY-NC"
     },
     {
       "path": "classes_first/jumpandrun",
       "repo": "https://github.com/asbl/miniworlds-ex-classes-first-jumpandrun",
       "category": "classes_first",
-      "title": "jumpandrun",
+      "title": "Jump & Run",
       "license": "siehe LICENSE.md im Repo"
     },
     {
       "path": "classes_first/maze",
       "repo": "https://github.com/asbl/miniworlds-ex-classes-first-maze",
       "category": "classes_first",
-      "title": "maze",
+      "title": "Maze",
       "license": "siehe LICENSE.md im Repo"
     },
     {
       "path": "classes_first/pong",
       "repo": "https://github.com/asbl/miniworlds-ex-classes-first-pong",
       "category": "classes_first",
-      "title": "pong",
+      "title": "Pong",
       "license": "siehe LICENSE.md im Repo"
     },
     {
       "path": "classes_first/red_baron",
       "repo": "https://github.com/asbl/miniworlds-ex-classes-first-red-baron",
       "category": "classes_first",
-      "title": "red baron",
+      "title": "Red Baron",
       "license": "siehe LICENSE.md im Repo"
     },
     {
       "path": "classes_first/rpg",
       "repo": "https://github.com/asbl/miniworlds-ex-classes-first-rpg",
       "category": "classes_first",
-      "title": "rpg",
+      "title": "RPG",
       "license": "siehe LICENSE.md im Repo"
     },
     {
@@ -147,23 +147,7 @@
       "gallery_path": "processing/processing",
       "repo": "https://github.com/asbl/miniworlds-ex-processing",
       "category": "processing",
-      "title": "processing",
-      "license": "siehe LICENSE.md im Repo"
-    },
-    {
-      "path": "pyodide",
-      "gallery_path": "pyodide/pyodide",
-      "repo": "https://github.com/asbl/miniworlds-ex-pyodide",
-      "category": "pyodide",
-      "title": "pyodide",
-      "license": "siehe LICENSE.md im Repo"
-    },
-    {
-      "path": "snippets",
-      "gallery_path": "snippets/snippets",
-      "repo": "https://github.com/asbl/miniworlds-ex-snippets",
-      "category": "snippets",
-      "title": "snippets",
+      "title": "Processing-Beispiele",
       "license": "siehe LICENSE.md im Repo"
     }
   ]

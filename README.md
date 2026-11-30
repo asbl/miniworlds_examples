@@ -48,14 +48,28 @@ python3 scripts/split_examples.py --publish --update-gallery    # also update th
 `--check` needs network access to the GitHub API (a token is recommended to
 avoid the unauthenticated rate limit). `--publish` requires `GH_TOKEN`.
 
+## Editor-Projektformat
+
+Die Beispiele in `classes_first` und `processing` sind
+Projekte im Format des
+[miniworlds_editor](https://github.com/asbl/miniworlds-editor): `project.toml`
+mit `entry = "main.py"`, eine `main.py` als Einstieg und eine Klasse pro Datei
+unter `classes/<Name>.py`. Dadurch erkennt der Editor das Beispiel als Projekt
+und öffnet direkt die Klassenansicht mit dem UML-Diagramm. Das Diagramm wird
+statisch aus den Top-Level-Klassen aller `.py`-Dateien erzeugt; Klassen, die von
+öffentlichen miniworlds-Klassen wie `World` oder `Actor` erben, erhalten die
+passende Stereotyp-Beschriftung. `requirements.txt` und Medien bleiben erhalten
+und werden unverändert mit dem Beispiel veröffentlicht.
+Die `objects_first`-Beispiele bleiben bewusst unverändert.
+
 ## Finding the examples on GitHub
 
-GitHub does not support folders for repositories, so the 23 example repositories
+GitHub does not support folders for repositories, so the 21 example repositories
 are grouped with topics:
 
 - `miniworlds-example` — all examples: <https://github.com/topics/miniworlds-example>
-- `miniworlds-classes-first`, `miniworlds-objects-first`, `miniworlds-processing`,
-  `miniworlds-pyodide`, `miniworlds-snippets` — one topic per category.
+- `miniworlds-classes-first`, `miniworlds-objects-first`, `miniworlds-processing`
+  — one topic per category.
 
 `miniworlds_gallery` carries `miniworlds-gallery` and `miniworlds-examples`.
 
