@@ -50,8 +50,7 @@ avoid the unauthenticated rate limit). `--publish` requires `GH_TOKEN`.
 
 ## Editor-Projektformat
 
-Die Beispiele in `classes_first` und `processing` sind
-Projekte im Format des
+Die Beispiele in `classes_first` sind Projekte im Format des
 [miniworlds_editor](https://github.com/asbl/miniworlds-editor): `project.toml`
 mit `entry = "main.py"`, eine `main.py` als Einstieg und eine Klasse pro Datei
 unter `classes/<Name>.py`. Dadurch erkennt der Editor das Beispiel als Projekt
@@ -60,7 +59,13 @@ statisch aus den Top-Level-Klassen aller `.py`-Dateien erzeugt; Klassen, die von
 öffentlichen miniworlds-Klassen wie `World` oder `Actor` erben, erhalten die
 passende Stereotyp-Beschriftung. `requirements.txt` und Medien bleiben erhalten
 und werden unverändert mit dem Beispiel veröffentlicht.
-Die `objects_first`-Beispiele bleiben bewusst unverändert.
+Jede Python-Datei unter `processing/` ist ein eigenes Objects-First-Beispiel.
+Der Kataloggenerator veröffentlicht dafür einzelne Einträge in der Kategorie
+Processing. Im Editor öffnet jede Skizze als eigenes Projekt mit `main.py`.
+
+Ein `cover.png` im Beispielverzeichnis wird als Vorschaubild verwendet.
+Processing-Skizzen erhalten ihr Vorschaubild aus `processing/covers/`, mit
+demselben Dateinamen wie die Skizze und der Endung `.png`.
 
 ## Finding the examples on GitHub
 

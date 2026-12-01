@@ -15,13 +15,14 @@ world.rows = 8
 world.tile_size = 24
 world.camera.world_size_x = 16
 world.camera.world_size_y = 16
-world.add_background((255, 255, 255, 255))
+world.add_background("images/grass2.png")
+world.background.set_mode(mode="textured", texture_size=(world.tile_size, world.tile_size))
 world.tick_rate = 1
 
 toolbar = Toolbar()
 @toolbar.register
 def on_setup(self):
-    self.add_background("images/bg")
+    self.add_background("images/bg.png")
     self.background.set_mode(mode="textured", texture_size=(200, 200))
 
 world.toolbar = world.layout.add_right(toolbar, size=180)
@@ -66,13 +67,6 @@ def on_message(self, message):
         if callback:
             callback()
 
-def create_grass(pos):
-    g = Actor(pos)
-    g.add_costume("images/grass2.png")
-    g.static = True
-    g.layer = 0
-
-
 def create_wall(pos, walls):
     w = Actor(pos)
     w.add_costume("images/wall.png")
@@ -83,9 +77,6 @@ def create_wall(pos, walls):
 
 @world.register
 def on_setup(self):
-    for i in range(world.rows):
-        for j in range(world.columns):
-            create_grass((j, i))
     self.walls = []
     create_wall((0, 4), self.walls)
     create_wall((1, 4), self.walls)
@@ -139,7 +130,7 @@ player = Actor((8, 2))
 
 @player.register
 def on_setup(self):
-    self.add_costume("images/knight")
+    self.add_costume("images/knight.png")
     self.costume.is_rotatable = False
     self.layer = 3
     self.is_blockable = True

@@ -148,7 +148,8 @@
       "repo": "https://github.com/asbl/miniworlds-ex-processing",
       "category": "processing",
       "title": "Processing-Beispiele",
-      "license": "siehe LICENSE.md im Repo"
+      "license": "siehe LICENSE.md im Repo",
+      "split_sketches": true
     }
   ]
 }

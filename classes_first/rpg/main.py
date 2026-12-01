@@ -2,7 +2,6 @@
 from classes.MyWorld import MyWorld
 from classes.Player import Player
 from classes.Wall import Wall
-from classes.Grass import Grass
 from classes.Torch import Torch
 from classes.Fireplace import Fireplace
 from classes.Door import Door

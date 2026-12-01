@@ -6,7 +6,7 @@ from classes.Player import Player
 
 class Enemy(Actor):
     def on_setup(self):
-        self.add_costume("enemy")
+        self.add_costume("images/enemy.png")
         self.velocity = 1
         self.layer = 1
         
