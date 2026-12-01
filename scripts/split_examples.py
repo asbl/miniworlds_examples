@@ -161,6 +161,74 @@ SKETCH_TITLES = {
     "43_rangle": "Zahlenfolgen mit range",
 }
 
+# Kuratierte Kurzbeschreibung und Themen-Tags pro Skizze (stem -> (text, tags)).
+# Die Tags ergänzen das category-typische „objects_first“ im Katalog.
+SKETCH_INFO: dict[str, tuple[str, list[str]]] = {
+    "01": ("Erstellt eine leere World und startet das Programm mit world.run().", ["grafik", "leicht"]),
+    "02": ("Setzt mit Point einen Punkt an die Koordinaten (10, 10).", ["grafik", "leicht"]),
+    "03": ("Zeichnet mit Line eine Strecke zwischen zwei Koordinaten.", ["grafik", "leicht"]),
+    "04_circle": ("Zeichnet mit Circle einen Kreis in der Weltmitte.", ["grafik", "leicht"]),
+    "05_rectangle": ("Zeichnet mit Rectangle ein Rechteck aus Position, Breite und Höhe.", ["grafik", "leicht"]),
+    "06_ellipse": ("Zeichnet mit Ellipse eine Form, deren Breite und Höhe sich unterscheiden.", ["grafik", "leicht"]),
+    "07_ellipse from_center": ("Platziert eine Ellipse mit Ellipse.from_center() über ihren Mittelpunkt.", ["grafik", "koordinaten", "leicht"]),
+    "08_arc": ("Zeichnet mit Arc.from_center() einen Kreisbogen zwischen zwei Winkeln.", ["grafik", "leicht"]),
+    "09_triangle": ("Zeichnet mit Triangle ein Dreieck aus drei Eckpunkten und färbt es gelb.", ["grafik", "leicht"]),
+    "10_polygon": ("Übergibt Polygon eine Liste mit den Koordinaten der Eckpunkte.", ["grafik", "leicht"]),
+    "11_color": ("Färbt drei Rechtecke mit RGB-Werten rot, grün und blau.", ["grafik", "farben", "leicht"]),
+    "12_border": ("Zeichnet Umrandungen und verändert Farbe und Dicke des Randes.", ["grafik", "farben", "leicht"]),
+    "13_board": ("Setzt die Weltgröße und zeichnet ein gelb umrandetes Rechteck auf weißem Hintergrund.", ["grafik", "leicht"]),
+    "14_house": ("Zeichnet eine rote Hauswand mit gelber Umrandung.", ["grafik", "formen", "leicht"]),
+    "15_house2": ("Kombiniert ein Rechteck und ein Dreieck zu einem Haus mit Dach.", ["grafik", "formen", "leicht"]),
+    "16_setupact": ("Gibt beim Start und in der Schleife Meldungen aus, um on_setup() und act() zu zeigen.", ["animation", "leicht"]),
+    "17_framerate": ("Setzt Bildrate und Ausführungstakt und gibt den aktuellen Frame aus.", ["animation", "mittel"]),
+    "18_indentation": ("Zeigt mit print(), welche Anweisungen zu den eingerückten Funktionsblöcken gehören.", ["programmierung", "funktionen", "leicht"]),
+    "19_mousepos": ("Lässt einen halbtransparenten Kreis dem Mauszeiger folgen.", ["maus", "leicht"]),
+    "20_lines": ("Verbindet die Mausposition mit dem vorherigen Punkt und zeichnet eine Linie.", ["maus", "grafik", "leicht"]),
+    "21_keyboard": ("Zeichnet beim Drücken von A oder B eine rote oder grüne Ellipse.", ["tastatur", "events", "leicht"]),
+    "21_mousepressed": ("Zeichnet Ellipsen am Mauszeiger und setzt per Links- oder Rechtsklick die Farbe der Welt.", ["maus", "events", "leicht"]),
+    "22_random": ("Zeichnet beim Drücken von A eine Ellipse in einer zufälligen RGB-Farbe.", ["zufall", "leicht"]),
+    "23_datatypes": ("Gibt mit type() die Typen eines Strings, eines Line-Objekts und einer Ganzzahl aus.", ["programmierung", "leicht"]),
+    "24_position": ("Ändert mit A und D die x-Koordinate eines Kreises.", ["koordinaten", "leicht"]),
+    "26_globallocal1": ("Liest beim Drücken von A eine außerhalb der Funktion definierte Variable.", ["programmierung", "mittel"]),
+    "26_globallocal2": ("Erhöht beim Drücken von A mit global den Wert einer außerhalb der Funktion definierten Variable.", ["programmierung", "mittel"]),
+    "27_moving": ("Erhöht in jedem Frame die x-Koordinate eines Kreises um eins.", ["animation", "bewegung", "leicht"]),
+    "28_moving_modulo": ("Setzt einen Kreis am rechten Rand mit dem Modulo-Operator wieder nach links.", ["animation", "bewegung", "mittel"]),
+    "29_star": ("Setzt zwei Dreiecke so zusammen, dass ein Stern entsteht.", ["grafik", "formen", "leicht"]),
+    "30_face": ("Zeichnet ein Gesicht aus Kreisen, Augen und Mund.", ["grafik", "formen", "leicht"]),
+    "31_blackandwhite": ("Zeichnet aus vier Rechtecken ein schwarz-weißes Kachelmuster.", ["grafik", "farben", "leicht"]),
+    "32_face2": ("Baut ein Gesicht aus Kreisen, Bögen und Linien mit from_center().", ["grafik", "funktionen", "mittel"]),
+    "33_text": ("Zeigt „Hello World“ mit einer festgelegten Schriftgröße, Umrandung und Drehung.", ["grafik", "text", "leicht"]),
+    "34_flappy1": ("Lässt ein Hindernis von rechts nach links wandern (Flappy-Vorstufe).", ["spiel", "animation", "mittel"]),
+    "34_b_flappy2": ("Ergänzt das wandernde Hindernis um einen Kreis, der zunehmend schneller fällt.", ["spiel", "animation", "mittel"]),
+    "34_c_flappy3": ("Lässt den Kreis bei Tastendruck aufsteigen und stoppt die Welt beim Aufprall auf das Hindernis.", ["spiel", "kollisionen", "schwer"]),
+    "35_for_loop": ("Wiederholt das Zeichnen von Formen mit einer for-Schleife.", ["schleifen", "leicht"]),
+    "35_for_loop2": ("Zeichnet mit einer for-Schleife abwechselnd rote und weiße Rechtecke.", ["schleifen", "leicht"]),
+    "36_graph": ("Zeichnet den Graphen einer linearen Funktion punktweise mit range().", ["schleifen", "grafik", "mittel"]),
+    "37_for_loop_nested": ("Verschachtelte for-Schleifen zeichnen ein Raster aus Formen.", ["schleifen", "mittel"]),
+    "38_while_loop": ("Zeichnet Formen mit einer while-Schleife, bis eine Bedingung gilt.", ["schleifen", "mittel"]),
+    "39_random_rectangle": ("Zeichnet 200 zufällige Rechtecke mit unterschiedlicher Größe und Farbe.", ["zufall", "grafik", "leicht"]),
+    "40_is_left": ("Prüft die Position zufälliger Kreise und färbt Kreise in der linken Hälfte rot.", ["funktionen", "mittel"]),
+    "41_flight and persecution": ("Bewegt einen Kreis mit der Maus. Ein Kreis verfolgt ihn, ein anderer weicht ihm aus.", ["maus", "bewegung", "spiel", "mittel"]),
+    "43_rangle": ("Gibt mit range() zwei Zahlenfolgen mit unterschiedlichen Schrittweiten aus.", ["programmierung", "schleifen", "leicht"]),
+    "44_rectangles": ("Zeichnet ein Rechteckraster und berechnet aus der Position jedes Rechtecks seinen Grauwert.", ["grafik", "schleifen", "leicht"]),
+    "45_rectangles2": ("Setzt mit world.draw Füllfarbe und Rand für die Rechtecke eines Graustufenrasters.", ["grafik", "schleifen", "leicht"]),
+    "46_vector_driving": ("Steuert eine Figur mit Vektoren und Geschwindigkeit.", ["vektoren", "bewegung", "mittel"]),
+    "47_vector": ("Zeichnet vom Mittelpunkt zur Maus eine Linie mit konstanter Länge.", ["vektoren", "mittel"]),
+    "48_vector_accelerate": ("Beschleunigt einen Kreis in Richtung der Maus mit begrenzter Höchstgeschwindigkeit.", ["vektoren", "maus", "schwer"]),
+    "49_string_handling": ("Liest die Breite eines Textobjekts und zentriert es horizontal.", ["programmierung", "text", "leicht"]),
+    "50_background_to_array": ("Liest die Hintergrundpixel in ein Array und setzt in jeder zweiten Spalte den Rotkanal auf null.", ["bilder", "arrays", "schwer"]),
+    "51_background_to_array_2": ("Berechnet aus den Pixelkoordinaten einen Farbverlauf für den roten und grünen Kanal.", ["bilder", "arrays", "schwer"]),
+    "52_sunflower1": ("Durchläuft die Farbkanäle eines Sonnenblumenfotos und begrenzt skalierte Kanalwerte auf 255.", ["bilder", "arrays", "schwer"]),
+    "52_sunflower2_brightness": ("Wandelt ein Sonnenblumenfoto mit dem Mittelwert der RGB-Kanäle in ein Graustufenbild um.", ["bilder", "farben", "mittel"]),
+    "53_edge_detection": ("Wendet einen Kantendetektor auf ein Bild an und zeigt die Kanten.", ["bilder", "algorithmen", "schwer"]),
+    "54_brightness": ("Berechnet für jeden Pixel eines Fotos die Helligkeit aus den drei RGB-Kanälen.", ["bilder", "farben", "mittel"]),
+    "55_months1": ("Speichert Monatswerte in einer Liste und berechnet ihren Durchschnitt.", ["programmierung", "listen", "mittel"]),
+    "56_diagram": ("Zeichnet ein Balkendiagramm aus einer Liste von Monatswerten.", ["grafik", "listen", "mittel"]),
+    "57_collecting_circles": ("Klicke wandernde Kreise an. Grüne geben einen Punkt, rote ziehen ihn ab.", ["spiel", "maus", "mittel"]),
+    "58_balls_and_links": ("Verbindet zwei Kreise mit einer Linie, deren Endpunkte in jedem Frame aktualisiert werden.", ["grafik", "klassen", "mittel"]),
+    "rectangles": ("Zeichnet ein Rechteckraster ohne Umrandungen und berechnet ganzzahlige Grauwerte.", ["grafik", "leicht"]),
+}
+
 
 def gallery_entries(spec: dict, commit: str, sketch_paths=()) -> list[dict]:
     name = spec["repo"].rsplit("/", 1)[-1]
@@ -172,7 +240,10 @@ def gallery_entries(spec: dict, commit: str, sketch_paths=()) -> list[dict]:
         "repo_url": spec["repo"] + ".git",
         "commit": commit,
         "license": spec["license"],
-        "description": f"Beispiel „{spec['title']}“ (Kategorie {spec['category']}) aus miniworlds_examples",
+        "description": spec.get("description") or (
+            f"Beispiel „{spec['title']}“ (Kategorie {spec['category']}) aus miniworlds_examples"
+        ),
+        "tags": list(spec.get("tags", [])),
     }
     if not spec.get("split_sketches"):
         return [entry]
@@ -182,16 +253,20 @@ def gallery_entries(spec: dict, commit: str, sketch_paths=()) -> list[dict]:
             continue
         stem = Path(path).stem
         slug = re.sub(r"[^a-z0-9]+", "-", stem.lower()).strip("-")
-        title = SKETCH_TITLES.get(stem) or re.sub(r"^\d+(?:_[a-z]_?|_)", "", stem).replace("_", " ").capitalize()
-        number = re.match(r"^\d+(?:_[a-z](?=_))?", stem)
-        title = f"{number.group().replace('_', '')} · {title}" if number else title
+        number = re.match(r"^\d+(?:_[a-z](?=_))?(?=_|$)", stem)
+        label = stem[number.end():].removeprefix("_") if number else stem
+        title = SKETCH_TITLES.get(stem, label.replace("_", " ").capitalize())
+        if number and title:
+            title = f"{number.group().replace('_', '')} · {title}"
+        title = title or stem
+        description, tags = SKETCH_INFO.get(stem, (f"Processing-Skizze „{title}“", []))
         entries.append({
             **entry,
             "name": f"{name}-{slug}",
             "title": title,
-            "description": f"Processing-Beispiel „{title}“",
+            "description": description,
             "repo_path": path,
-            "tags": ["objects_first"],
+            "tags": ["objects_first", *tags],
         })
     return entries
 
@@ -388,11 +463,11 @@ def _gallery_diff(
     catalog_blob = git_blob_sha(catalog.encode("utf-8"))
     pinned = {}
     expected = {"examples/" + spec.get("gallery_path", spec["path"]) for spec in manifest["examples"]}
+    expected.update(manifest.get("keep_submodules", []))
     for spec in manifest["examples"]:
         path = "examples/" + spec.get("gallery_path", spec["path"])
         if remote.get(path) != commits[spec["repo"]]:
             pinned[path] = commits[spec["repo"]]
-    # Examples removed from the manifest must not stay in the gallery.
     for path in remote_submodules(gallery, GALLERY_BRANCH) - expected:
         pinned[path] = None
     return {
