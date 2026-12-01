@@ -5,22 +5,27 @@ from classes.Wall import Wall
 
 class Player(Actor):
     def on_setup(self):
-        self.add_costume("player")
+        self.add_costume("images/player.png")
         self.layer = 1
         self.has_key = False
 
-    def on_key_down(self, keys):
-        if "UP" in keys:
-            self.y -= 1
-        elif "DOWN" in keys:
-            self.y += 1
-        elif "LEFT" in keys:
-            self.x -= 1
-        elif "RIGHT" in keys:
-            self.x += 1
+    def on_key_down_up(self):
+        self.go("up")
+
+    def on_key_down_down(self):
+        self.go("down")
+
+    def on_key_down_left(self):
+        self.go("left")
+
+    def on_key_down_right(self):
+        self.go("right")
+
+    def go(self, direction):
+        self.move_in_direction(direction)
         if self.detect(Wall):
             self.undo_move()
-            
+
     def on_detecting_key(self, other):
         self.has_key = True
         other.remove()

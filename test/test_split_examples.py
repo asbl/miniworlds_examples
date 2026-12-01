@@ -106,12 +106,29 @@ def test_gallery_catalog_is_complete():
     catalog = json.loads(split.gallery_json(manifest, {**commits, "source": "abc123"}))
     assert catalog["generated_by"] == "scripts/split_examples.py"
     assert catalog["source_commit"] == "abc123"
-    assert len(catalog["examples"]) == 21
+    sketches = {file.name for file in (ROOT / "processing").glob("*.py")}
+    processing = [item for item in catalog["examples"] if item["category"] == "processing"]
+    assert {item["repo_path"] for item in processing} == sketches
+    assert {tuple(item["tags"]) for item in processing} == {("objects_first",)}
+    assert len({item["name"] for item in processing}) == len(processing)
+    assert len(catalog["examples"]) == 20 + len(sketches)
     first = catalog["examples"][0]
     assert first["name"] == "miniworlds-ex-classes-first-angry"
     assert first["path"] == "examples/classes_first/angry"
     assert first["repo_url"].endswith(".git")
     assert first["commit"] == "0" * 40
+
+
+def test_every_catalog_example_has_a_preview():
+    split = _load_script()
+    for item in split.load_manifest()["examples"]:
+        root = ROOT / item["path"]
+        if item.get("split_sketches"):
+            covers = [root / "covers" / sketch.with_suffix(".png").name for sketch in root.glob("*.py")]
+        else:
+            covers = [root / "cover.png"]
+        for cover in covers:
+            assert cover.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"), cover
 
 
 def test_gallery_diff_removes_submodules_of_removed_examples():

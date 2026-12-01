@@ -1,6 +1,5 @@
 import miniworlds as mw
 from miniworlds import TiledWorld
-from classes.Grass import Grass
 from classes.Wall import Wall
 from classes.Torch import Torch
 from classes.Fireplace import Fireplace
@@ -9,19 +8,16 @@ from classes.Player import Player
 
 
 class MyWorld(TiledWorld):
+    def __init__(self):
+        super().__init__(24, 14, tile_size=20)
+        self.tick_rate = 1
 
     def on_setup(self):
         self.pending_question = None
         self.question_widgets = []
         self.torch_button = None
-        self.columns = 24
-        self.rows = 14
-        self.tile_size = 20
-        self.add_background((255,255,255,255))
-        for i in range(self.rows):
-            for j in range(self.columns):
-                g = Grass((j, i))
-                g.static = True
+        self.add_background("images/grass.png")
+        self.background.set_mode(mode="textured", texture_size=(self.tile_size, self.tile_size))
         Wall((0, 4))
         Wall((1, 4))
         Wall((2, 4))
@@ -37,10 +33,16 @@ class MyWorld(TiledWorld):
         self.door = Door((6, 2))
         self.player = Player((8, 2))
         self.music.play("sounds/generated-ambient-loop.mp3")
-        self.toolbar = mw.Toolbar()
-        self.console = mw.Console()
-        self.toolbar = self.layout.add_right(self.toolbar, size = 200)
-        self.console = self.layout.add_bottom(self.console, size = 100)
+        self.toolbar = self.layout.add_right(mw.Toolbar(), size=200)
+        self.console = self.layout.add_bottom(mw.Console(), size=100)
+
+    def act(self):
+        # Docking the panels resizes the window during setup. Draw the actors
+        # on the resized surface after the first frame.
+        if self.frame == 1:
+            for actor in self.actors:
+                actor.static = False
+                actor.dirty = 1
 
     def on_message(self, data):
         if self.pending_question is not None and data in self.pending_question:

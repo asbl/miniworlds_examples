@@ -29,7 +29,7 @@ KNOWN_BASES = {
 def _examples():
     return [
         item for item in json.loads(MANIFEST.read_text(encoding="utf-8"))["examples"]
-        if not item["path"].startswith(SKIP_PREFIXES)
+        if not item["path"].startswith(SKIP_PREFIXES) and not item.get("split_sketches")
     ]
 
 

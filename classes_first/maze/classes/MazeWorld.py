@@ -9,11 +9,10 @@ from classes.Wall import Wall
 
 class MazeWorld(mw.TiledWorld):
     def __init__(self):
-        super().__init__(8, 8)
-        self.tile_size = 64
-        self.add_background((0, 0, 0, 255))
+        super().__init__(8, 8, tile_size=64)
 
     def on_setup(self):
+        self.add_background((0, 0, 0, 255))
         tiles = [None, Wall, Player, Enemy, Key, Door]
         maze = [
             [1, 1, 1, 1, 1, 1, 1, 1],

@@ -23,6 +23,7 @@ import base64
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import urllib.error
@@ -152,30 +153,64 @@ def tree_diff(expected: dict[str, str], remote: dict[str, str]) -> dict[str, lis
     }
 
 
-def gallery_json(manifest: dict, commits: dict[str, str]) -> str:
+SKETCH_TITLES = {
+    "01": "Erste Welt",
+    "02": "Punkt",
+    "03": "Linie",
+    "07_ellipse from_center": "Ellipse vom Mittelpunkt",
+    "43_rangle": "Zahlenfolgen mit range",
+}
+
+
+def gallery_entries(spec: dict, commit: str, sketch_paths=()) -> list[dict]:
+    name = spec["repo"].rsplit("/", 1)[-1]
+    entry = {
+        "name": name,
+        "title": spec["title"],
+        "category": spec["category"],
+        "path": "examples/" + spec.get("gallery_path", spec["path"]),
+        "repo_url": spec["repo"] + ".git",
+        "commit": commit,
+        "license": spec["license"],
+        "description": f"Beispiel „{spec['title']}“ (Kategorie {spec['category']}) aus miniworlds_examples",
+    }
+    if not spec.get("split_sketches"):
+        return [entry]
+    entries = []
+    for path in sorted(sketch_paths):
+        if "/" in path or not path.endswith(".py"):
+            continue
+        stem = Path(path).stem
+        slug = re.sub(r"[^a-z0-9]+", "-", stem.lower()).strip("-")
+        title = SKETCH_TITLES.get(stem) or re.sub(r"^\d+(?:_[a-z]_?|_)", "", stem).replace("_", " ").capitalize()
+        number = re.match(r"^\d+(?:_[a-z](?=_))?", stem)
+        title = f"{number.group().replace('_', '')} · {title}" if number else title
+        entries.append({
+            **entry,
+            "name": f"{name}-{slug}",
+            "title": title,
+            "description": f"Processing-Beispiel „{title}“",
+            "repo_path": path,
+            "tags": ["objects_first"],
+        })
+    return entries
+
+
+def gallery_json(manifest: dict, commits: dict[str, str], source_ref: str | None = None) -> str:
     """Build the catalog consumed by the gallery."""
-    source_sha = commits.get("source", "")
     entries = []
     for spec in manifest["examples"]:
-        entries.append(
-            {
-                "name": spec["repo"].rsplit("/", 1)[-1],
-                "title": spec["title"],
-                "category": spec["category"],
-                "path": "examples/" + spec.get("gallery_path", spec["path"]),
-                "repo_url": spec["repo"] + ".git",
-                "commit": commits.get(spec["repo"], ""),
-                "license": spec["license"],
-                "description": (
-                    f"Beispiel „{spec['title']}“ (Kategorie {spec['category']}) "
-                    "aus miniworlds_examples"
-                ),
-            }
-        )
+        paths = ()
+        if spec.get("split_sketches"):
+            if source_ref:
+                paths = source_files_at_ref(spec, source_ref)
+            else:
+                paths = [path.name for path in (ROOT / spec["path"]).glob("*.py")]
+        entries.extend(gallery_entries(spec, commits.get(spec["repo"], ""), paths))
     catalog = {
         "generated_by": "scripts/split_examples.py",
         "source": manifest["source"],
-        "source_commit": source_sha,
+        "source_commit": commits.get("source", ""),
         "examples": entries,
     }
     return json.dumps(catalog, indent=2, ensure_ascii=False) + "\n"
@@ -425,7 +460,7 @@ def main() -> int:
     if publishing or args.gallery_json:
         for spec in manifest["examples"]:
             commits.setdefault(spec["repo"], branch_head(spec["repo"], EXAMPLE_BRANCH)[0])
-    catalog = gallery_json(manifest, {**commits, "source": sha})
+    catalog = gallery_json(manifest, {**commits, "source": sha}, args.source_ref)
 
     if publishing and not args.dry_run:
         if args.update_gallery:
