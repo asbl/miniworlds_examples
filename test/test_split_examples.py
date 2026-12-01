@@ -109,14 +109,33 @@ def test_gallery_catalog_is_complete():
     sketches = {file.name for file in (ROOT / "processing").glob("*.py")}
     processing = [item for item in catalog["examples"] if item["category"] == "processing"]
     assert {item["repo_path"] for item in processing} == sketches
-    assert {tuple(item["tags"]) for item in processing} == {("objects_first",)}
+    assert all("objects_first" in item["tags"] for item in processing)
     assert len({item["name"] for item in processing}) == len(processing)
     assert len(catalog["examples"]) == 20 + len(sketches)
+    for item in catalog["examples"]:
+        assert item["license"] in {"MIT", "CC-BY-NC-4.0"}
+        assert item["description"]
+        assert not item["description"].startswith(("Beispiel „", "Processing-Skizze „"))
+        assert len({"leicht", "mittel", "schwer"}.intersection(item["tags"])) == 1
     first = catalog["examples"][0]
     assert first["name"] == "miniworlds-ex-classes-first-angry"
+    assert first["title"] == "Angry Birds"
     assert first["path"] == "examples/classes_first/angry"
     assert first["repo_url"].endswith(".git")
     assert first["commit"] == "0" * 40
+
+
+def test_processing_titles_keep_initial_letters_and_number_suffixes():
+    split = _load_script()
+    spec = next(item for item in split.load_manifest()["examples"] if item.get("split_sketches"))
+    entries = split.gallery_entries(spec, "0" * 40, [
+        "01.py", "04_circle.py", "34_b_flappy2.py", "37_for_loop_nested.py",
+        "41_flight and persecution.py", "rectangles.py",
+    ])
+    assert [entry["title"] for entry in entries] == [
+        "01 · Erste Welt", "04 · Circle", "34b · Flappy2", "37 · For loop nested",
+        "41 · Flight and persecution", "Rectangles",
+    ]
 
 
 def test_every_catalog_example_has_a_preview():
@@ -134,15 +153,18 @@ def test_every_catalog_example_has_a_preview():
 def test_gallery_diff_removes_submodules_of_removed_examples():
     split = _load_script()
     repo = "https://github.com/asbl/miniworlds-ex-classes-first-angry"
-    manifest = {"examples": [{"path": "classes_first/angry", "repo": repo}]}
+    manifest = split.load_manifest()
+    manifest["examples"] = [{"path": "classes_first/angry", "repo": repo}]
     tree = {
         "tree": [
             {"path": "examples/classes_first/angry", "type": "commit", "sha": "a" * 40},
             {"path": "examples/snippets/snippets", "type": "commit", "sha": "b" * 40},
+            {"path": "examples/pyodide/pyodide", "type": "commit", "sha": "d" * 40},
+            {"path": "examples/old/old", "type": "commit", "sha": "e" * 40},
             {"path": "gallery.json", "type": "blob", "sha": "c" * 40},
         ]
     }
     split.api = lambda method, url, payload=None: tree
     diff = split._gallery_diff("https://github.com/asbl/miniworlds_gallery", manifest,
                                {repo: "a" * 40}, "catalog")
-    assert diff["pinned"] == {"examples/snippets/snippets": None}
+    assert diff["pinned"] == {"examples/old/old": None}

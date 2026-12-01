@@ -7,140 +7,277 @@
       "repo": "https://github.com/asbl/miniworlds-ex-classes-first-angry",
       "category": "classes_first",
       "title": "Angry Birds",
-      "license": "CC BY-NC"
+      "license": "CC-BY-NC-4.0",
+      "description": "Ziele mit einer Schleuder auf Kisten. Eigene Klassen verbinden Flugbahn, Kollisionen und Physikobjekte.",
+      "tags": [
+        "spiel",
+        "physik",
+        "klassen",
+        "schwer"
+      ]
     },
     {
       "path": "classes_first/asteroids",
       "repo": "https://github.com/asbl/miniworlds-ex-classes-first-asteroids",
       "category": "classes_first",
       "title": "Asteroids",
-      "license": "siehe LICENSE.md im Repo"
+      "license": "MIT",
+      "description": "Steuere ein Raumschiff, weiche Asteroiden aus und zerlege sie mit Laserschüssen. Schiff, Asteroiden und Laser haben eigene Klassen.",
+      "tags": [
+        "spiel",
+        "kollisionen",
+        "klassen",
+        "schwer"
+      ]
     },
     {
       "path": "classes_first/crazy_machines",
       "repo": "https://github.com/asbl/miniworlds-ex-classes-first-crazy-machines",
       "category": "classes_first",
       "title": "Crazy Machines",
-      "license": "siehe LICENSE.md im Repo"
+      "license": "MIT",
+      "description": "Baue Reaktionsketten aus Kugeln, Rädern und Gelenken. Objektfabriken und ein Levelmanager organisieren die Physikrätsel.",
+      "tags": [
+        "spiel",
+        "physik",
+        "klassen",
+        "schwer"
+      ]
     },
     {
       "path": "classes_first/flappy",
       "repo": "https://github.com/asbl/miniworlds-ex-classes-first-flappy",
       "category": "classes_first",
       "title": "Flappy Bird",
-      "license": "CC BY-NC"
+      "license": "CC-BY-NC-4.0",
+      "description": "Halte einen Vogel durch Tastendruck in der Luft und weiche Röhren aus. Vogel und Röhren sind eigene Klassen.",
+      "tags": [
+        "spiel",
+        "kollisionen",
+        "klassen",
+        "mittel"
+      ]
     },
     {
       "path": "classes_first/jumpandrun",
       "repo": "https://github.com/asbl/miniworlds-ex-classes-first-jumpandrun",
       "category": "classes_first",
       "title": "Jump & Run",
-      "license": "siehe LICENSE.md im Repo"
+      "license": "MIT",
+      "description": "Laufe und springe durch ein seitlich scrollendes Level. Die Spielerklasse bündelt Eingabe und Bewegung.",
+      "tags": [
+        "spiel",
+        "bewegung",
+        "klassen",
+        "schwer"
+      ]
     },
     {
       "path": "classes_first/maze",
       "repo": "https://github.com/asbl/miniworlds-ex-classes-first-maze",
       "category": "classes_first",
       "title": "Maze",
-      "license": "siehe LICENSE.md im Repo"
+      "license": "MIT",
+      "description": "Sammle Schlüssel, öffne Türen und weiche Gegnern aus. Das Labyrinth verwendet eine kachelbasierte Welt.",
+      "tags": [
+        "spiel",
+        "kacheln",
+        "klassen",
+        "mittel"
+      ]
     },
     {
       "path": "classes_first/pong",
       "repo": "https://github.com/asbl/miniworlds-ex-classes-first-pong",
       "category": "classes_first",
       "title": "Pong",
-      "license": "siehe LICENSE.md im Repo"
+      "license": "MIT",
+      "description": "Halte einen Ball mit Schlägern im Feld. Ball, Schläger und Spielfeldränder sind eigene Klassen.",
+      "tags": [
+        "spiel",
+        "kollisionen",
+        "klassen",
+        "mittel"
+      ]
     },
     {
       "path": "classes_first/red_baron",
       "repo": "https://github.com/asbl/miniworlds-ex-classes-first-red-baron",
       "category": "classes_first",
       "title": "Red Baron",
-      "license": "siehe LICENSE.md im Repo"
+      "license": "MIT",
+      "description": "Steuere ein Flugzeug und schieße auf Gegner. Flugzeuge und Projektile kapseln ihr Verhalten in eigenen Klassen.",
+      "tags": [
+        "spiel",
+        "kollisionen",
+        "klassen",
+        "mittel"
+      ]
     },
     {
       "path": "classes_first/rpg",
       "repo": "https://github.com/asbl/miniworlds-ex-classes-first-rpg",
       "category": "classes_first",
       "title": "RPG",
-      "license": "siehe LICENSE.md im Repo"
+      "license": "MIT",
+      "description": "Erkunde eine Kachelwelt mit Türen, Fackeln und Feuerstellen. Eigene Actor-Klassen modellieren die Interaktionen.",
+      "tags": [
+        "spiel",
+        "kacheln",
+        "klassen",
+        "schwer"
+      ]
     },
     {
       "path": "objects_first/aircrafts",
       "repo": "https://github.com/asbl/miniworlds-ex-objects-first-aircrafts",
       "category": "objects_first",
-      "title": "aircrafts",
-      "license": "siehe LICENSE.md im Repo"
+      "title": "Aircrafts",
+      "license": "MIT",
+      "description": "Steuere ein Flugzeug, weiche Gegnern aus und feuere mit der Tastatur. Registrierte Ereignisse steuern Schüsse und Treffer.",
+      "tags": [
+        "spiel",
+        "tastatur",
+        "kollisionen",
+        "mittel"
+      ]
     },
     {
       "path": "objects_first/asteroids",
       "repo": "https://github.com/asbl/miniworlds-ex-objects-first-asteroids",
       "category": "objects_first",
-      "title": "asteroids",
-      "license": "siehe LICENSE.md im Repo"
+      "title": "Asteroids",
+      "license": "MIT",
+      "description": "Drehe und beschleunige ein Raumschiff mit der Tastatur. Zerstöre Asteroiden mit Laserschüssen.",
+      "tags": [
+        "spiel",
+        "bewegung",
+        "kollisionen",
+        "schwer"
+      ]
     },
     {
       "path": "objects_first/crazy_machines",
       "repo": "https://github.com/asbl/miniworlds-ex-objects-first-crazy-machines",
       "category": "objects_first",
-      "title": "crazy machines",
-      "license": "siehe LICENSE.md im Repo"
+      "title": "Crazy Machines",
+      "license": "MIT",
+      "description": "Zeichne mit der Maus bis zu drei Linien und leite damit eine Kugel zum Ziel.",
+      "tags": [
+        "spiel",
+        "physik",
+        "maus",
+        "schwer"
+      ]
     },
     {
       "path": "objects_first/dialogs",
       "repo": "https://github.com/asbl/miniworlds-ex-objects-first-dialogs",
       "category": "objects_first",
-      "title": "dialogs",
-      "license": "siehe LICENSE.md im Repo"
+      "title": "Dialoge",
+      "license": "MIT",
+      "description": "Öffne Ja-Nein-Dialoge, Auswahllisten und Texteingaben. Die Antworten steuern den Ablauf.",
+      "tags": [
+        "dialoge",
+        "events",
+        "mittel"
+      ]
     },
     {
       "path": "objects_first/drawing",
       "repo": "https://github.com/asbl/miniworlds-ex-objects-first-drawing",
       "category": "objects_first",
-      "title": "drawing",
-      "license": "siehe LICENSE.md im Repo"
+      "title": "Zeichnen",
+      "license": "MIT",
+      "description": "Zeichne mit gedrückter Maustaste und wechsle die Farbe über die Palette.",
+      "tags": [
+        "grafik",
+        "maus",
+        "leicht"
+      ]
     },
     {
       "path": "objects_first/flappy",
       "repo": "https://github.com/asbl/miniworlds-ex-objects-first-flappy",
       "category": "objects_first",
-      "title": "flappy",
-      "license": "CC BY-NC"
+      "title": "Flappy Bird",
+      "license": "CC-BY-NC-4.0",
+      "description": "Steuere einen Vogel durch Röhren. Ereignisse regeln Auftrieb, Kollisionen und Spielende.",
+      "tags": [
+        "spiel",
+        "tastatur",
+        "kollisionen",
+        "mittel"
+      ]
     },
     {
       "path": "objects_first/geometry_soccer",
       "repo": "https://github.com/asbl/miniworlds-ex-objects-first-geometry-soccer",
       "category": "objects_first",
-      "title": "geometry soccer",
-      "license": "siehe LICENSE.md im Repo"
+      "title": "Geometry Soccer",
+      "license": "MIT",
+      "description": "Drehe und bewege eine Spielfigur mit W, A und D und stoße den Ball in einer Physikwelt an.",
+      "tags": [
+        "spiel",
+        "physik",
+        "tastatur",
+        "leicht"
+      ]
     },
     {
       "path": "objects_first/racing",
       "repo": "https://github.com/asbl/miniworlds-ex-objects-first-racing",
       "category": "objects_first",
-      "title": "racing",
-      "license": "siehe LICENSE.md im Repo"
+      "title": "Racing",
+      "license": "MIT",
+      "description": "Fahre mit einem Geschwindigkeitsvektor über einen Kachelkurs und passiere die Kontrollpunkte.",
+      "tags": [
+        "spiel",
+        "vektoren",
+        "kacheln",
+        "schwer"
+      ]
     },
     {
       "path": "objects_first/rpg",
       "repo": "https://github.com/asbl/miniworlds-ex-objects-first-rpg",
       "category": "objects_first",
-      "title": "rpg",
-      "license": "siehe LICENSE.md im Repo"
+      "title": "RPG",
+      "license": "MIT",
+      "description": "Sammle Fackeln, öffne Türen und entzünde ein Feuer. Nachrichten und Dialoge verbinden die Aktionen.",
+      "tags": [
+        "spiel",
+        "kacheln",
+        "dialoge",
+        "schwer"
+      ]
     },
     {
       "path": "objects_first/solar",
       "repo": "https://github.com/asbl/miniworlds-ex-objects-first-solar",
       "category": "objects_first",
-      "title": "solar",
-      "license": "siehe LICENSE.md im Repo"
+      "title": "Sonnensystem",
+      "license": "MIT",
+      "description": "Lass viele Kreise um eine Sonne laufen. Ein senkrechter Vektor bestimmt in jedem Frame die Laufrichtung.",
+      "tags": [
+        "animation",
+        "vektoren",
+        "mittel"
+      ]
     },
     {
       "path": "objects_first/top_down_geometry_shooter",
       "repo": "https://github.com/asbl/miniworlds-ex-objects-first-top-down-geometry-shooter",
       "category": "objects_first",
-      "title": "top down geometry shooter",
-      "license": "siehe LICENSE.md im Repo"
+      "title": "Top-down Geometry Shooter",
+      "license": "MIT",
+      "description": "Steuere ein Dreieck mit WASD und feuere mit der Leertaste auf heranrückende Kreise.",
+      "tags": [
+        "spiel",
+        "vektoren",
+        "kollisionen",
+        "schwer"
+      ]
     },
     {
       "path": "processing",
@@ -148,8 +285,12 @@
       "repo": "https://github.com/asbl/miniworlds-ex-processing",
       "category": "processing",
       "title": "Processing-Beispiele",
-      "license": "siehe LICENSE.md im Repo",
+      "license": "MIT",
       "split_sketches": true
     }
+  ],
+  "keep_submodules": [
+    "examples/pyodide/pyodide",
+    "examples/snippets/snippets"
   ]
 }
