@@ -16,4 +16,8 @@ class LineFactory(ObjectFactory):
         )
 
     def create_actor(self, saved_mouse_pos, mouse_pos):
-        return mw.Line(self.saved_mouse_pos, mouse_pos)
+        # Placed lines are the ramps of the machine: they stay where they were
+        # drawn instead of falling with the physics simulation.
+        line = mw.Line(self.saved_mouse_pos, mouse_pos)
+        line.physics.simulation = None
+        return line

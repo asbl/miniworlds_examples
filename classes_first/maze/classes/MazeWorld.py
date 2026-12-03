@@ -13,6 +13,10 @@ class MazeWorld(mw.TiledWorld):
 
     def on_setup(self):
         self.add_background((0, 0, 0, 255))
+
+    def build_level(self):
+        # Tile actors have to be created after the world setup; actors created
+        # inside on_setup are not drawn by the tile layer.
         tiles = [None, Wall, Player, Enemy, Key, Door]
         maze = [
             [1, 1, 1, 1, 1, 1, 1, 1],

@@ -2,6 +2,7 @@ import miniworlds
 import miniworlds_physics
 
 world = miniworlds_physics.PhysicsWorld(400, 400)
+world.add_background((238, 240, 245, 255))
 toolbar = world.layout.add_right(miniworlds.Toolbar(), size=200)
 lines_counter = toolbar.add(miniworlds.CounterLabel("Lines"))
 
@@ -55,7 +56,7 @@ def on_mouse_motion(self, mouse_pos):
         line_dummy = None
     if state is not None and 0 < self.distance_to(state, mouse_pos) < max_length:
         line_dummy = miniworlds.Line(state, mouse_pos)
-        line_dummy.border_color = (100, 100, 100, 100)
+        line_dummy.border_color = (120, 120, 120, 160)
         line_dummy.physics.simulation = None
 
 
@@ -72,7 +73,10 @@ def on_mouse_left_up(self, mouse_pos):
         and lines_counter.get_value() < 3
     ):
         # Add the Line
-        miniworlds.Line(state, mouse_pos)
+        line = miniworlds.Line(state, mouse_pos)
+        line.border_color = (70, 70, 70, 255)
+        # The drawn lines are ramps and stay in place.
+        line.physics.simulation = None
         lines_counter.add(1)
     state = None
 

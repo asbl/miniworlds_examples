@@ -9,9 +9,12 @@ class RectObjectFactory(ObjectFactory):
         self.max_length = max_length
 
     def create_actor(self, saved_mouse_pos, mouse_pos):
-        return mw.Rectangle(
+        rect = mw.Rectangle(
             self.saved_mouse_pos, mouse_pos[0] - self.saved_mouse_pos[0], mouse_pos[1] - self.saved_mouse_pos[1], origin = "topleft"
         )
+        # Placed objects are the fixtures of the machine: keep them in place.
+        rect.physics.simulation = None
+        return rect
 
     def valid_placement(self, mouse_pos):
         return (

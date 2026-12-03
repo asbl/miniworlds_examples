@@ -3,4 +3,5 @@ from classes.MazeWorld import MazeWorld
 
 
 world = MazeWorld()
+world.build_level()
 world.run()
