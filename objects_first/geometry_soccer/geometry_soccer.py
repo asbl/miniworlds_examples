@@ -2,6 +2,7 @@ import miniworlds
 import miniworlds_physics
 
 world = miniworlds_physics.PhysicsWorld(400,400)
+world.add_background((34, 122, 76))
 world.gravity = (0, 0)
 p1 = miniworlds.Actor((100,100))
 p1.physics.simulation = "manual"

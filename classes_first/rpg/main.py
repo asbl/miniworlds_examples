@@ -8,4 +8,5 @@ from classes.Door import Door
 
 
 myworld = MyWorld()
+myworld.build_level()
 myworld.run()

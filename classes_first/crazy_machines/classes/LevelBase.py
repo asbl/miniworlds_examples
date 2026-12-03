@@ -18,6 +18,7 @@ class LevelBase(World):
 
     def on_setup(self):
         self.window.reset()
+        self.add_background((238, 240, 245, 255))
         self.status = "waiting"  # "waiting", "started", "won", "lost"
         self.timer = mw.Number((10, 10))
         self.timer.physics.simulation = None

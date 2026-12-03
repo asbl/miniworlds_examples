@@ -18,6 +18,13 @@ class MyWorld(TiledWorld):
         self.torch_button = None
         self.add_background("images/grass.png")
         self.background.set_mode(mode="textured", texture_size=(self.tile_size, self.tile_size))
+        self.music.play("sounds/generated-ambient-loop.mp3")
+        self.toolbar = self.layout.add_right(mw.Toolbar(), size=200)
+        self.console = self.layout.add_bottom(mw.Console(), size=100)
+
+    def build_level(self):
+        # Tile actors have to be created after the world setup; actors created
+        # inside on_setup are not drawn by the tile layer.
         Wall((0, 4))
         Wall((1, 4))
         Wall((2, 4))
@@ -32,9 +39,6 @@ class MyWorld(TiledWorld):
         self.fireplace = Fireplace((10, 12))
         self.door = Door((6, 2))
         self.player = Player((8, 2))
-        self.music.play("sounds/generated-ambient-loop.mp3")
-        self.toolbar = self.layout.add_right(mw.Toolbar(), size=200)
-        self.console = self.layout.add_bottom(mw.Console(), size=100)
 
     def act(self):
         # Docking the panels resizes the window during setup. Draw the actors
