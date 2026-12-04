@@ -1,0 +1,3 @@
+[project]
+name = "HexCatan"
+entry = "main.py"

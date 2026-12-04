@@ -20,8 +20,8 @@ def _load_script():
 def test_manifest_is_valid_and_complete():
     split = _load_script()
     manifest = split.load_manifest()
-    assert len(manifest["examples"]) == 21
-    assert len({item["repo"] for item in manifest["examples"]}) == 21
+    assert len(manifest["examples"]) == 23
+    assert len({item["repo"] for item in manifest["examples"]}) == 23
     for item in manifest["examples"]:
         assert item["category"] in {"classes_first", "objects_first", "processing"}
         assert (ROOT / item["path"]).is_dir()
@@ -111,7 +111,7 @@ def test_gallery_catalog_is_complete():
     assert {item["repo_path"] for item in processing} == sketches
     assert all("objects_first" in item["tags"] for item in processing)
     assert len({item["name"] for item in processing}) == len(processing)
-    assert len(catalog["examples"]) == 20 + len(sketches)
+    assert len(catalog["examples"]) == 22 + len(sketches)
     for item in catalog["examples"]:
         assert item["license"] in {"MIT", "CC-BY-NC-4.0"}
         assert item["description"]
