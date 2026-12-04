@@ -58,7 +58,10 @@ und öffnet direkt die Klassenansicht mit dem UML-Diagramm. Das Diagramm wird
 statisch aus den Top-Level-Klassen aller `.py`-Dateien erzeugt; Klassen, die von
 öffentlichen miniworlds-Klassen wie `World` oder `Actor` erben, erhalten die
 passende Stereotyp-Beschriftung. `requirements.txt` und Medien bleiben erhalten
-und werden unverändert mit dem Beispiel veröffentlicht.
+und werden unverändert mit dem Beispiel veröffentlicht. Der Editor und die
+Galerie lesen `requirements.txt` und installieren die Pakete über micropip in
+Pyodide (bei `miniworlds_physics` zusätzlich `cffi` für pymunk), sodass auch
+die Physik-Beispiele im Browser laufen.
 Jede Python-Datei unter `processing/` ist ein eigenes Objects-First-Beispiel.
 Der Kataloggenerator veröffentlicht dafür einzelne Einträge in der Kategorie
 Processing. Im Editor öffnet jede Skizze als eigenes Projekt mit `main.py`.
@@ -69,7 +72,7 @@ demselben Dateinamen wie die Skizze und der Endung `.png`.
 
 ## Finding the examples on GitHub
 
-GitHub does not support folders for repositories, so the 21 example repositories
+GitHub does not support folders for repositories, so the 23 example repositories
 are grouped with topics:
 
 - `miniworlds-example` — all examples: <https://github.com/topics/miniworlds-example>

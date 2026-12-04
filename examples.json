@@ -59,6 +59,21 @@
       ]
     },
     {
+      "path": "classes_first/hex_catan",
+      "repo": "https://github.com/asbl/miniworlds-ex-classes-first-hex-catan",
+      "category": "classes_first",
+      "title": "Hex Catan",
+      "license": "MIT",
+      "description": "Mini-Catan auf einer HexWorld: Siedlungen an Ecken bauen, Straßen an Kanten legen und Erträge würfeln. Hex-Tiles, Ecken und Kanten sind eigene Abfragen.",
+      "tags": [
+        "spiel",
+        "brettspiel",
+        "hexagon",
+        "klassen",
+        "schwer"
+      ]
+    },
+    {
       "path": "classes_first/jumpandrun",
       "repo": "https://github.com/asbl/miniworlds-ex-classes-first-jumpandrun",
       "category": "classes_first",
@@ -124,6 +139,21 @@
       "tags": [
         "spiel",
         "kacheln",
+        "klassen",
+        "schwer"
+      ]
+    },
+    {
+      "path": "classes_first/survivors",
+      "repo": "https://github.com/asbl/miniworlds-ex-classes-first-survivors",
+      "category": "classes_first",
+      "title": "Survivors",
+      "license": "MIT",
+      "description": "Survivors-artiges Arena-Spiel: Der Spieler weicht Gegnerwellen mit WASD aus, das Auto-Feuer zielt mit find_nearest auf das nächste Ziel. Kollisionsgruppen und ActorPool für Projektile.",
+      "tags": [
+        "spiel",
+        "pooling",
+        "kollisionen",
         "klassen",
         "schwer"
       ]
