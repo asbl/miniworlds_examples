@@ -230,6 +230,26 @@ SKETCH_INFO: dict[str, tuple[str, list[str]]] = {
 }
 
 
+def gallery_submodules(manifest: dict) -> dict[str, str]:
+    """Submodule des Gallery-Repositories: Pfad -> URL.
+
+    Einzige Quelle für Gitlinks und .gitmodules; was hier nicht steht, gehört
+    nicht in den Gallery-Baum.
+    """
+    return {
+        "examples/" + spec.get("gallery_path", spec["path"]): spec["repo"].rstrip("/") + ".git"
+        for spec in manifest["examples"]
+    }
+
+
+def gitmodules_text(manifest: dict) -> str:
+    """Erzeugte .gitmodules; ohne Eintrag bricht `git clone --recurse-submodules` ab."""
+    return "".join(
+        f'[submodule "{path}"]\n\tpath = {path}\n\turl = {url}\n'
+        for path, url in sorted(gallery_submodules(manifest).items())
+    )
+
+
 def gallery_entries(spec: dict, commit: str, sketch_paths=()) -> list[dict]:
     name = spec["repo"].rsplit("/", 1)[-1]
     entry = {
@@ -427,24 +447,28 @@ def push_changes(
 
 
 def publish_gallery(manifest: dict, commits: dict[str, str], catalog: str) -> None:
-    """Update gallery.json and the pinned submodule commits in the gallery repo."""
+    """Update gallery.json, .gitmodules and the pinned submodule commits in the gallery repo."""
     gallery = manifest["gallery"]
     changes = _gallery_diff(gallery, manifest, commits, catalog)
-    if not any(changes.values()):
+    if not (changes["pinned"] or changes["catalog"] or changes["gitmodules"]):
         print("gallery: unchanged")
         return
     entries = []
     for path, sha in changes["pinned"].items():
         entries.append({"path": path, "mode": "160000", "type": "commit", "sha": sha})
+    blobs = []
     if changes["catalog"]:
+        blobs.append(("gallery.json", catalog))
+    if changes["gitmodules"]:
+        blobs.append((".gitmodules", changes["modules"]))
+    for path, text in blobs:
         blob = api(
             "POST",
             repo_api(gallery, "/git/blobs"),
-            {"content": base64.b64encode(catalog.encode("utf-8")).decode("ascii"),
+            {"content": base64.b64encode(text.encode("utf-8")).decode("ascii"),
              "encoding": "base64"},
         )
-        entries.append({"path": "gallery.json", "mode": "100644", "type": "blob",
-                        "sha": blob["sha"]})
+        entries.append({"path": path, "mode": "100644", "type": "blob", "sha": blob["sha"]})
     commit_sha, tree_sha = branch_head(gallery, GALLERY_BRANCH)
     tree = api("POST", repo_api(gallery, "/git/trees"),
                {"base_tree": tree_sha, "tree": entries})
@@ -461,9 +485,9 @@ def _gallery_diff(
 ) -> dict[str, object]:
     remote = remote_tree(gallery, GALLERY_BRANCH)
     catalog_blob = git_blob_sha(catalog.encode("utf-8"))
+    modules = gitmodules_text(manifest)
     pinned = {}
-    expected = {"examples/" + spec.get("gallery_path", spec["path"]) for spec in manifest["examples"]}
-    expected.update(manifest.get("keep_submodules", []))
+    expected = set(gallery_submodules(manifest))
     for spec in manifest["examples"]:
         path = "examples/" + spec.get("gallery_path", spec["path"])
         if remote.get(path) != commits[spec["repo"]]:
@@ -472,8 +496,22 @@ def _gallery_diff(
         pinned[path] = None
     return {
         "catalog": remote.get("gallery.json") != catalog_blob,
+        "gitmodules": remote.get(".gitmodules") != git_blob_sha(modules.encode("utf-8")),
+        "modules": modules,
         "pinned": pinned,
     }
+
+
+def gallery_gitmodules_drift(manifest: dict) -> bool:
+    """True, wenn die .gitmodules im Gallery-Repository vom Manifest abweicht.
+
+    ``--check`` prüft das mit, damit eine fehlende Zuordnung vor dem Publish-Tag
+    auffällt: ein Gitlink ohne .gitmodules-Eintrag bricht jeden rekursiven Klon
+    des Gallery-Repositories ab.
+    """
+    return remote_tree(manifest["gallery"], GALLERY_BRANCH).get(".gitmodules") != git_blob_sha(
+        gitmodules_text(manifest).encode("utf-8")
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -547,6 +585,10 @@ def main() -> int:
         if args.gallery_json.read_text(encoding="utf-8") != catalog:
             drift = True
             print(f"drift    {args.gallery_json} differs from generated catalog")
+
+    if not publishing and gallery_gitmodules_drift(manifest):
+        drift = True
+        print("drift    gallery .gitmodules differs from the manifest")
 
     if drift:
         print("\nDrift detected. Run: python3 scripts/split_examples.py --publish")

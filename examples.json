@@ -318,9 +318,5 @@
       "license": "MIT",
       "split_sketches": true
     }
-  ],
-  "keep_submodules": [
-    "examples/pyodide/pyodide",
-    "examples/snippets/snippets"
   ]
 }
