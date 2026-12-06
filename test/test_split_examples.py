@@ -1,5 +1,6 @@
 """Tests for the generator that keeps the example repositories in sync."""
 
+import base64
 import importlib.util
 import json
 import subprocess
@@ -167,4 +168,81 @@ def test_gallery_diff_removes_submodules_of_removed_examples():
     split.api = lambda method, url, payload=None: tree
     diff = split._gallery_diff("https://github.com/asbl/miniworlds_gallery", manifest,
                                {repo: "a" * 40}, "catalog")
-    assert diff["pinned"] == {"examples/old/old": None}
+    assert diff["pinned"] == {
+        "examples/old/old": None,
+        "examples/pyodide/pyodide": None,
+        "examples/snippets/snippets": None,
+    }
+
+
+def test_gitmodules_text_covers_every_example():
+    split = _load_script()
+    manifest = split.load_manifest()
+    text = split.gitmodules_text(manifest)
+    submodules = split.gallery_submodules(manifest)
+    assert text.count("[submodule ") == len(submodules)
+    assert set(submodules) == {"examples/" + item.get("gallery_path", item["path"])
+                               for item in manifest["examples"]}
+    assert '[submodule "examples/classes_first/angry"]\n\tpath = examples/classes_first/angry\n' in text
+    assert "url = https://github.com/asbl/miniworlds-ex-classes-first-angry.git" in text
+    # geteilte Repositories bekommen genau einen Eintrag, nicht einen pro Skizze
+    assert text.count('"examples/processing/processing"') == 1
+
+
+def test_gallery_diff_detects_missing_gitmodules():
+    split = _load_script()
+    manifest = split.load_manifest()
+    manifest["examples"] = [{"path": "classes_first/angry",
+                            "repo": "https://github.com/asbl/miniworlds-ex-classes-first-angry"}]
+    pinned = {"path": "examples/classes_first/angry", "type": "commit", "sha": "a" * 40}
+    catalog = {"path": "gallery.json", "type": "blob", "sha": split.git_blob_sha(b"catalog")}
+    modules = split.gitmodules_text(manifest)
+
+    def diff_for(tree):
+        split.api = lambda method, url, payload=None: {"tree": tree}
+        return split._gallery_diff("https://github.com/asbl/miniworlds_gallery", manifest,
+                                   {manifest["examples"][0]["repo"]: "a" * 40}, "catalog")
+
+    missing = diff_for([pinned, catalog])
+    assert missing["gitmodules"] is True
+    assert missing["modules"] == modules
+    in_sync = diff_for([pinned, catalog,
+                        {"path": ".gitmodules", "type": "blob",
+                         "sha": split.git_blob_sha(modules.encode("utf-8"))}])
+    assert in_sync["gitmodules"] is False
+
+
+def test_publish_gallery_writes_gitmodules_with_the_pins():
+    split = _load_script()
+    repo = "https://github.com/asbl/miniworlds-ex-classes-first-angry"
+    manifest = split.load_manifest()
+    manifest["examples"] = [{"path": "classes_first/angry", "repo": repo}]
+    manifest["gallery"] = "https://github.com/asbl/miniworlds_gallery"
+    tree = {"tree": [
+        {"path": "examples/classes_first/angry", "type": "commit", "sha": "b" * 40},
+        {"path": "gallery.json", "type": "blob", "sha": "c" * 40},
+    ]}
+    calls = []
+
+    def fake_api(method, url, payload=None):
+        calls.append((method, url, payload))
+        if "/git/trees/" in url:
+            return tree
+        if url.endswith("/git/ref/heads/main"):
+            return {"object": {"sha": "d" * 40}}
+        if "/git/commits/" in url:
+            return {"tree": {"sha": "e" * 40}}
+        if url.endswith("/git/blobs"):
+            return {"sha": "f" * 40}
+        return {"sha": "1" * 40}
+
+    split.api = fake_api
+    split.publish_gallery(manifest, {repo: "a" * 40}, "{}")
+    tree_payload = next(payload for method, url, payload in calls if url.endswith("/git/trees"))
+    modes = {entry["path"]: entry["mode"] for entry in tree_payload["tree"]}
+    assert modes[".gitmodules"] == "100644"
+    assert modes["examples/classes_first/angry"] == "160000"
+    blob_paths = [payload for method, url, payload in calls if url.endswith("/git/blobs")]
+    decoded = [base64.b64decode(blob["content"]).decode("utf-8") for blob in blob_paths]
+    assert split.gitmodules_text(manifest) in decoded
+

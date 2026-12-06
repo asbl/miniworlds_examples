@@ -12,8 +12,8 @@ directory is mapped to a repository URL, category, title and license.
 
 [`asbl/miniworlds_gallery`](https://github.com/asbl/miniworlds_gallery) consumes
 those repositories as Git submodules under `examples/<category>/<name>` and
-publishes `gallery.json`. The gallery pins commits; it is a consumer, not a
-second source of code.
+publishes `gallery.json` plus the generated `.gitmodules`. The gallery pins
+commits; it is a consumer, not a second source of code.
 
 Every generated repository receives:
 
