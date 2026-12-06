@@ -158,6 +158,9 @@ SKETCH_TITLES = {
     "02": "Punkt",
     "03": "Linie",
     "07_ellipse from_center": "Ellipse vom Mittelpunkt",
+    "34_flappy1": "Flappy – Teil 1",
+    "34_b_flappy2": "Flappy – Teil 2",
+    "34_c_flappy3": "Flappy – Teil 3",
     "43_rangle": "Zahlenfolgen mit range",
 }
 
@@ -268,27 +271,31 @@ def gallery_entries(spec: dict, commit: str, sketch_paths=()) -> list[dict]:
     if not spec.get("split_sketches"):
         return [entry]
     entries = []
-    for path in sorted(sketch_paths):
+    for path in sketch_paths:
         if "/" in path or not path.endswith(".py"):
             continue
         stem = Path(path).stem
         slug = re.sub(r"[^a-z0-9]+", "-", stem.lower()).strip("-")
-        number = re.match(r"^\d+(?:_[a-z](?=_))?(?=_|$)", stem)
+        number = re.match(r"^(\d+)(?:_([a-z])(?=_))?(?=_|$)", stem)
+        if number:
+            order = (int(number[1]), number[2] or "", path)
+        else:
+            order = (float("inf"), "", path)
         label = stem[number.end():].removeprefix("_") if number else stem
         title = SKETCH_TITLES.get(stem, label.replace("_", " ").capitalize())
         if number and title:
             title = f"{number.group().replace('_', '')} · {title}"
         title = title or stem
         description, tags = SKETCH_INFO.get(stem, (f"Processing-Skizze „{title}“", []))
-        entries.append({
+        entries.append((order, {
             **entry,
             "name": f"{name}-{slug}",
             "title": title,
             "description": description,
             "repo_path": path,
             "tags": ["objects_first", *tags],
-        })
-    return entries
+        }))
+    return [entry for _, entry in sorted(entries, key=lambda item: item[0])]
 
 
 def gallery_json(manifest: dict, commits: dict[str, str], source_ref: str | None = None) -> str:
