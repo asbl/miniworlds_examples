@@ -130,12 +130,20 @@ def test_processing_titles_keep_initial_letters_and_number_suffixes():
     split = _load_script()
     spec = next(item for item in split.load_manifest()["examples"] if item.get("split_sketches"))
     entries = split.gallery_entries(spec, "0" * 40, [
-        "01.py", "04_circle.py", "34_b_flappy2.py", "37_for_loop_nested.py",
+        "01.py", "04_circle.py", "34_c_flappy3.py", "34_b_flappy2.py", "34_flappy1.py",
+        "37_for_loop_nested.py",
         "41_flight and persecution.py", "rectangles.py",
     ])
     assert [entry["title"] for entry in entries] == [
-        "01 · Erste Welt", "04 · Circle", "34b · Flappy2", "37 · For loop nested",
+        "01 · Erste Welt", "04 · Circle",
+        "34 · Flappy – Teil 1", "34b · Flappy – Teil 2", "34c · Flappy – Teil 3",
+        "37 · For loop nested",
         "41 · Flight and persecution", "Rectangles",
+    ]
+    assert [entry["name"] for entry in entries[2:5]] == [
+        "miniworlds-ex-processing-34-flappy1",
+        "miniworlds-ex-processing-34-b-flappy2",
+        "miniworlds-ex-processing-34-c-flappy3",
     ]
 
 
