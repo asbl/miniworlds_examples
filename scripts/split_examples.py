@@ -19,6 +19,7 @@ Nothing is written unless ``--publish`` or ``--update-gallery`` is given.
 from __future__ import annotations
 
 import argparse
+import ast
 import base64
 import hashlib
 import json
@@ -320,6 +321,180 @@ def add_learning(entries: list[dict], source_ref: str | None) -> None:
             learning.update(trail=trail, step=step)
 
 
+COMPARE_FILE = "scripts/compare.json"
+IDENT_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
+DOTTED_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*$")
+
+
+def _decorator_dotted(decorator: ast.expr) -> str:
+    """@bird.register -> 'bird.register'; @bird.register() -> 'bird.register'."""
+    if isinstance(decorator, ast.Call) and not decorator.args and not decorator.keywords:
+        decorator = decorator.func
+    return ast.unparse(decorator)
+
+
+def _scoped_definitions(tree: ast.Module):
+    """Yield (class_name_or_None, node) for every function and assignment.
+
+    Descends into classes and control flow (the objects-first Flappy defines
+    its pipe callbacks inside a for loop), but not into function bodies, so
+    a nested helper can never make an anchor ambiguous.
+    """
+    stack = [(None, tree)]
+    while stack:
+        scope, node = stack.pop()
+        for child in ast.iter_child_nodes(node):
+            if isinstance(child, ast.ClassDef):
+                stack.append((child.name, child))
+            elif isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                yield scope, child
+            elif isinstance(child, (ast.Assign, ast.AnnAssign)):
+                yield scope, child
+            elif isinstance(child, ast.Lambda):
+                continue
+            else:
+                stack.append((scope, child))
+
+
+def count_anchor_matches(code: str, anchor: dict) -> int:
+    """Number of unique AST matches for a compare anchor (symbol + decorator/class)."""
+    symbol = anchor["symbol"]
+    klass = anchor.get("class")
+    decorator = anchor.get("decorator")
+    count = 0
+    for scope, node in _scoped_definitions(ast.parse(code)):
+        if klass is None:
+            if scope is not None:
+                continue
+        elif scope != klass:
+            continue
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            if node.name != symbol:
+                continue
+            if decorator is not None and not any(
+                _decorator_dotted(d) == decorator for d in node.decorator_list
+            ):
+                continue
+        else:
+            targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+            if decorator is not None or not any(
+                isinstance(t, ast.Name) and t.id == symbol for t in targets
+            ):
+                continue
+        count += 1
+    return count
+
+
+def read_source_at_ref(rel_path: str, source_ref: str | None) -> str:
+    if source_ref:
+        return subprocess.check_output(
+            ["git", "-C", str(ROOT), "show", f"{source_ref}:{rel_path}"], text=True
+        )
+    return (ROOT / rel_path).read_text(encoding="utf-8")
+
+
+def resolve_compare_anchor(example_path: str, anchor: dict, source_ref: str | None) -> None:
+    """Resolve one anchor against the example sources; exactly one match is required."""
+    file = anchor["file"]
+    parts = Path(file).parts
+    if (
+        not file.endswith(".py")
+        or file.startswith("/")
+        or "\\" in file
+        or ".." in parts
+        or ".git" in parts
+        or not parts
+    ):
+        raise ValueError(f"Invalid anchor file: {file!r}")
+    if not IDENT_RE.match(anchor["symbol"]):
+        raise ValueError(f"Invalid anchor symbol: {anchor['symbol']!r}")
+    if "class" in anchor and not IDENT_RE.match(anchor["class"]):
+        raise ValueError(f"Invalid anchor class: {anchor['class']!r}")
+    if "decorator" in anchor and not DOTTED_RE.match(anchor["decorator"]):
+        raise ValueError(f"Invalid anchor decorator: {anchor['decorator']!r}")
+    code = read_source_at_ref(f"{example_path}/{file}", source_ref)
+    found = count_anchor_matches(code, anchor)
+    if found != 1:
+        raise ValueError(
+            f"Anchor {anchor} in {example_path}/{file}: {found} matches, exactly 1 required"
+        )
+
+
+def compare_pairs(data: dict, manifest: dict, source_ref: str | None) -> list[dict]:
+    """Validate compare.json content and resolve every anchor via AST."""
+    specs = {spec["repo"].rsplit("/", 1)[-1]: spec for spec in manifest["examples"]}
+    pairs = data.get("pairs")
+    if not isinstance(pairs, list) or not pairs:
+        raise ValueError("compare.json: pairs fehlt oder ist leer")
+    seen_pairs: set[str] = set()
+    out = []
+    for pair in pairs:
+        pid = pair.get("id")
+        if not isinstance(pid, str) or not re.fullmatch(r"[a-z0-9][a-z0-9-]{1,60}", pid) or pid in seen_pairs:
+            raise ValueError(f"Ungültige oder doppelte Paar-ID: {pid!r}")
+        seen_pairs.add(pid)
+        entries = pair.get("entries")
+        if not (
+            isinstance(entries, list)
+            and len(entries) == 2
+            and len(set(entries)) == 2
+            and all(name in specs for name in entries)
+        ):
+            raise ValueError(f"Paar {pid}: genau zwei bekannte Katalognamen erforderlich")
+        categories = {specs[name]["category"] for name in entries}
+        if categories != {"objects_first", "classes_first"}:
+            raise ValueError(f"Paar {pid}: genau ein objects_first- und ein classes_first-Eintrag erforderlich")
+        title = pair.get("title")
+        if not isinstance(title, str) or not title.strip() or len(title) > 120:
+            raise ValueError(f"Paar {pid}: ungültiger Titel")
+        questions = pair.get("questions")
+        if not isinstance(questions, list) or not questions:
+            raise ValueError(f"Paar {pid}: questions fehlt oder ist leer")
+        seen_q: set[str] = set()
+        questions_out = []
+        for question in questions:
+            qid = question.get("id")
+            if not isinstance(qid, str) or not re.fullmatch(r"[a-z0-9][a-z0-9-]{1,80}", qid) or qid in seen_q:
+                raise ValueError(f"Paar {pid}: ungültige oder doppelte Frage-ID {qid!r}")
+            seen_q.add(qid)
+            for field, limit in (("prompt", 240), ("task", 400), ("explanation", 1200)):
+                text = question.get(field)
+                if not isinstance(text, str) or not text.strip() or len(text) > limit:
+                    raise ValueError(f"Paar {pid} Frage {qid}: {field} fehlt oder ist länger als {limit} Zeichen")
+            sides = question.get("sides")
+            if not isinstance(sides, dict) or set(sides) != set(entries):
+                raise ValueError(f"Paar {pid} Frage {qid}: sides müssen genau beide Einträge abdecken")
+            sides_out = {}
+            for name, anchor in sides.items():
+                if not isinstance(anchor, dict) or "file" not in anchor or "symbol" not in anchor:
+                    raise ValueError(f"Paar {pid} Frage {qid}: Anker für {name} unvollständig")
+                resolve_compare_anchor(specs[name]["path"], anchor, source_ref)
+                sides_out[name] = {
+                    key: anchor[key] for key in ("file", "symbol", "decorator", "class") if key in anchor
+                }
+            questions_out.append({
+                "id": qid,
+                "prompt": question["prompt"],
+                "task": question["task"],
+                "explanation": question["explanation"],
+                "sides": sides_out,
+            })
+        out.append({"id": pid, "title": title, "entries": entries, "questions": questions_out})
+    return out
+
+
+def add_compare(catalog: dict, manifest: dict, source_ref: str | None) -> None:
+    """Attach the versioned comparison format, resolving every anchor via AST."""
+    filename = COMPARE_FILE
+    if source_ref:
+        if not subprocess.check_output(["git", "ls-tree", source_ref, "--", filename], cwd=ROOT):
+            return
+        data = json.loads(subprocess.check_output(["git", "show", f"{source_ref}:{filename}"], cwd=ROOT))
+    else:
+        data = json.loads((ROOT / filename).read_text(encoding="utf-8"))
+    catalog["compare"] = compare_pairs(data, manifest, source_ref)
+
+
 def gallery_json(manifest: dict, commits: dict[str, str], source_ref: str | None = None) -> str:
     """Build the catalog consumed by the gallery."""
     entries = []
@@ -338,6 +513,7 @@ def gallery_json(manifest: dict, commits: dict[str, str], source_ref: str | None
         "source_commit": commits.get("source", ""),
         "examples": entries,
     }
+    add_compare(catalog, manifest, source_ref)
     return json.dumps(catalog, indent=2, ensure_ascii=False) + "\n"
 
 

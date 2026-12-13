@@ -84,6 +84,18 @@ Erst ein Release-Tag veröffentlicht die Metadaten. Anschließend den Abgleich
 im Lehrerbereich der Galerie bestätigen. Frühere Tags ohne Lernmaterial lassen
 sich weiterhin mit `--check --source-ref` prüfen.
 
+## Programmierstile vergleichen
+
+`scripts/compare.json` pflegt die Vergleichspaare (Objects First gegen Classes
+First). Ein Paar hat eine stabile ID und genau zwei Katalognamen (einer pro
+Kategorie). Pro Frage gibt es eine stabile ID, Leitfrage, Aufgabe und
+Erklärung; pro Seite einen Anker aus `file` (relativ zum Beispielverzeichnis),
+`symbol` und optional `decorator` oder `class`. Der Generator löst jeden Anker
+per Python-AST gegen den gewählten Release auf und bricht ab, wenn ein Anker
+fehlt oder mehrdeutig ist. Der Katalog enthält nur die Anker, nie Quelltext;
+das Schema und die Prüfung liegen in `miniworlds_gallery`
+(`schema/gallery.schema.json`, `scripts/validate_catalog.py`).
+
 ## Finding the examples on GitHub
 
 GitHub does not support folders for repositories, so the 23 example repositories

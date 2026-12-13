@@ -1,0 +1,41 @@
+{
+  "pairs": [
+    {
+      "id": "flappy",
+      "title": "Flappy Bird",
+      "entries": ["miniworlds-ex-objects-first-flappy", "miniworlds-ex-classes-first-flappy"],
+      "questions": [
+        {
+          "id": "flappy-leertaste",
+          "prompt": "Wie reagiert die Figur auf die Leertaste?",
+          "task": "Sage voraus, welche Stelle die Sprunghöhe steuert. Ändere sie in einer eigenen Kopie und teste deine Vermutung.",
+          "explanation": "Beide Varianten reagieren auf dieselbe Taste mit einer nach oben gerichteten Geschwindigkeit: Objects First setzt physics.velocity_y direkt auf -200, Classes First ruft set_velocity_y(-300) auf. Die unterschiedlichen Werte sind ein eigener Startwert, keine automatische Folge des Programmierstils.",
+          "sides": {
+            "miniworlds-ex-objects-first-flappy": {"file": "flappy_objects_based.py", "symbol": "on_key_down_space", "decorator": "bird.register"},
+            "miniworlds-ex-classes-first-flappy": {"file": "classes/Bird.py", "symbol": "on_key_down_space", "class": "Bird"}
+          }
+        },
+        {
+          "id": "flappy-objekterzeugung",
+          "prompt": "Wo entsteht die Figur und wo liegt ihr Zustand?",
+          "task": "Finde die Stelle, an der die Figur erzeugt und ihr Aussehen festgelegt wird, und vergleiche beide Varianten.",
+          "explanation": "Objects First erzeugt die Figur als normales Objekt (bird = Actor()) und setzt danach Eigenschaften wie Kostüm, Größe und Physik. Classes First definiert eine eigene Klasse Bird(Actor) und legt Aussehen und Verhalten in on_setup fest. Der Zustand liegt in beiden Varianten am Objekt selbst.",
+          "sides": {
+            "miniworlds-ex-objects-first-flappy": {"file": "flappy_objects_based.py", "symbol": "bird"},
+            "miniworlds-ex-classes-first-flappy": {"file": "classes/Bird.py", "symbol": "on_setup", "class": "Bird"}
+          }
+        },
+        {
+          "id": "flappy-kollision",
+          "prompt": "Wie erkennt das Spiel einen Treffer?",
+          "task": "Vergleiche, welches Ereignis die Kollision meldet, und ändere die Reaktion darauf in einer eigenen Kopie.",
+          "explanation": "Objects First registriert on_detecting_actor am Vogel und prüft, ob das andere Objekt eine Röhre ist. Classes First reagiert in der Methode on_detecting_pipe, weil die Kollision mit einer Pipe-Klasse als eigenes Ereignis modelliert ist.",
+          "sides": {
+            "miniworlds-ex-objects-first-flappy": {"file": "flappy_objects_based.py", "symbol": "on_detecting_actor", "decorator": "bird.register"},
+            "miniworlds-ex-classes-first-flappy": {"file": "classes/Bird.py", "symbol": "on_detecting_pipe", "class": "Bird"}
+          }
+        }
+      ]
+    }
+  ]
+}

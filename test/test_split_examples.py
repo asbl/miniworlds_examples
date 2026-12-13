@@ -6,6 +6,8 @@ import json
 import subprocess
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts" / "split_examples.py"
 
@@ -262,3 +264,118 @@ def test_publish_gallery_writes_gitmodules_with_the_pins():
     decoded = [base64.b64decode(blob["content"]).decode("utf-8") for blob in blob_paths]
     assert split.gitmodules_text(manifest) in decoded
 
+
+
+def test_compare_json_anchors_resolve_uniquely():
+    split = _load_script()
+    data = json.loads((ROOT / "scripts/compare.json").read_text(encoding="utf-8"))
+    manifest = split.load_manifest()
+    specs = {spec["repo"].rsplit("/", 1)[-1]: spec for spec in manifest["examples"]}
+    assert data["pairs"], "compare.json needs at least one pair"
+    for pair in data["pairs"]:
+        assert len(pair["entries"]) == 2
+        for question in pair["questions"]:
+            for name, anchor in question["sides"].items():
+                code = (ROOT / specs[name]["path"] / anchor["file"]).read_text(encoding="utf-8")
+                assert split.count_anchor_matches(code, anchor) == 1, (pair["id"], question["id"], name)
+
+
+def test_compare_anchors_resolve_at_ref():
+    split = _load_script()
+    data = json.loads((ROOT / "scripts/compare.json").read_text(encoding="utf-8"))
+    manifest = split.manifest_at_ref("HEAD")
+    specs = {spec["repo"].rsplit("/", 1)[-1]: spec for spec in manifest["examples"]}
+    for pair in data["pairs"]:
+        for question in pair["questions"]:
+            for name, anchor in question["sides"].items():
+                code = split.read_source_at_ref(f"{specs[name]['path']}/{anchor['file']}", "HEAD")
+                assert split.count_anchor_matches(code, anchor) == 1, (pair["id"], question["id"], name)
+
+
+def test_ambiguous_or_missing_anchor_is_rejected():
+    split = _load_script()
+    code = (
+        "@bird.register\n"
+        "def on_key_down_space(self):\n"
+        "    pass\n"
+        "@bird.register\n"
+        "def on_key_down_space(self):\n"
+        "    pass\n"
+    )
+    assert split.count_anchor_matches(code, {"symbol": "on_key_down_space", "decorator": "bird.register"}) == 2
+    assert split.count_anchor_matches(code, {"symbol": "fehlt"}) == 0
+    # Gleicher Symbolname, anderer Decorator: eindeutig
+    other = code + "@world.register\ndef on_key_down_space(self):\n    pass\n"
+    assert split.count_anchor_matches(other, {"symbol": "on_key_down_space", "decorator": "bird.register"}) == 2
+    assert split.count_anchor_matches(
+        "class Bird:\n    def on_key_down_space(self):\n        pass\n",
+        {"symbol": "on_key_down_space", "class": "Bird"},
+    ) == 1
+    # Klassenanker zählt Modul-Funktion nicht mit
+    assert split.count_anchor_matches(
+        "def on_key_down_space(self):\n    pass\n",
+        {"symbol": "on_key_down_space", "class": "Bird"},
+    ) == 0
+    # Zuweisungsanker: nur Name-Targets, keine Attribute
+    assert split.count_anchor_matches(
+        "bird = Actor()\nbird.position = (1, 2)\n", {"symbol": "bird"}
+    ) == 1
+
+
+def test_gallery_json_contains_compare_without_source_text():
+    split = _load_script()
+    manifest = split.load_manifest()
+    commits = {item["repo"]: "0" * 40 for item in manifest["examples"]}
+    raw = split.gallery_json(manifest, {**commits, "source": "abc123"})
+    catalog = json.loads(raw)
+    assert "compare" in catalog
+    flappy = next(pair for pair in catalog["compare"] if pair["id"] == "flappy")
+    assert flappy["entries"] == ["miniworlds-ex-objects-first-flappy", "miniworlds-ex-classes-first-flappy"]
+    assert [q["id"] for q in flappy["questions"]] == ["flappy-leertaste", "flappy-objekterzeugung", "flappy-kollision"]
+    for question in flappy["questions"]:
+        assert set(question["sides"]) == set(flappy["entries"])
+        for anchor in question["sides"].values():
+            assert set(anchor) <= {"file", "symbol", "decorator", "class"}
+    # Keine Quelltextkopien im Vergleichsteil des Katalogs (Erklärungstexte dürfen Bezeichner nennen)
+    compare_raw = json.dumps(catalog["compare"], ensure_ascii=False)
+    assert "def on_key_down_space" not in compare_raw
+    assert "self.physics.velocity_y = - 200" not in compare_raw
+
+
+def test_compare_pairs_rejects_bad_input():
+    import copy
+    split = _load_script()
+    manifest = split.load_manifest()
+    good = json.loads((ROOT / "scripts/compare.json").read_text(encoding="utf-8"))
+    pairs = split.compare_pairs(good, manifest, None)
+    assert pairs[0]["id"] == "flappy"
+    # Zwei objects_first-Einträge: Kategorie-Regel verletzt
+    bad = copy.deepcopy(good)
+    bad["pairs"][0]["entries"] = ["miniworlds-ex-objects-first-flappy", "miniworlds-ex-objects-first-asteroids"]
+    with pytest.raises(ValueError):
+        split.compare_pairs(bad, manifest, None)
+    # Unbekannter Katalogname
+    bad = copy.deepcopy(good)
+    bad["pairs"][0]["entries"] = ["miniworlds-ex-objects-first-flappy", "miniworlds-ex-gibt-es-nicht"]
+    with pytest.raises(ValueError):
+        split.compare_pairs(bad, manifest, None)
+    # Doppelte Paar-ID
+    bad = copy.deepcopy(good)
+    bad["pairs"].append(copy.deepcopy(bad["pairs"][0]))
+    with pytest.raises(ValueError):
+        split.compare_pairs(bad, manifest, None)
+    # Anker mit falschem Symbol wird beim Auflösen abgelehnt
+    bad = copy.deepcopy(good)
+    bad["pairs"][0]["questions"][0]["sides"]["miniworlds-ex-objects-first-flappy"]["symbol"] = "gibt_es_nicht"
+    with pytest.raises(ValueError):
+        split.compare_pairs(bad, manifest, None)
+    # Unsicherer Dateipfad
+    bad = copy.deepcopy(good)
+    bad["pairs"][0]["questions"][0]["sides"]["miniworlds-ex-objects-first-flappy"]["file"] = "../examples.json"
+    with pytest.raises(ValueError):
+        split.compare_pairs(bad, manifest, None)
+    # sides deckt nicht beide Einträge ab
+    bad = copy.deepcopy(good)
+    del bad["pairs"][0]["questions"][0]["sides"]["miniworlds-ex-classes-first-flappy"]
+    with pytest.raises(ValueError):
+        split.compare_pairs(bad, manifest, None)
