@@ -298,6 +298,28 @@ def gallery_entries(spec: dict, commit: str, sketch_paths=()) -> list[dict]:
     return [entry for _, entry in sorted(entries, key=lambda item: item[0])]
 
 
+def add_learning(entries: list[dict], source_ref: str | None) -> None:
+    filename = "scripts/learning.json"
+    if source_ref:
+        if not subprocess.check_output(["git", "ls-tree", source_ref, "--", filename], cwd=ROOT):
+            return
+        data = json.loads(subprocess.check_output(["git", "show", f"{source_ref}:{filename}"], cwd=ROOT))
+    else:
+        data = json.loads((ROOT / filename).read_text(encoding="utf-8"))
+    by_name = {entry["name"].removeprefix("miniworlds-ex-"): entry for entry in entries}
+    for name, entry in by_name.items():
+        kind, control, *challenges = data["examples"][name]
+        if len(challenges) != 3 or not all(text.strip() and len(text) <= 240 for text in challenges):
+            raise ValueError(f"Invalid challenges: {name}")
+        entry["learning"] = {"kind": kind, "control": control, "challenges": challenges}
+    for trail, names in data["trails"].items():
+        for step, name in enumerate(names, 1):
+            learning = by_name[name]["learning"]
+            if "trail" in learning:
+                raise ValueError(f"Duplicate trail membership: {name}")
+            learning.update(trail=trail, step=step)
+
+
 def gallery_json(manifest: dict, commits: dict[str, str], source_ref: str | None = None) -> str:
     """Build the catalog consumed by the gallery."""
     entries = []
@@ -309,6 +331,7 @@ def gallery_json(manifest: dict, commits: dict[str, str], source_ref: str | None
             else:
                 paths = [path.name for path in (ROOT / spec["path"]).glob("*.py")]
         entries.extend(gallery_entries(spec, commits.get(spec["repo"], ""), paths))
+    add_learning(entries, source_ref)
     catalog = {
         "generated_by": "scripts/split_examples.py",
         "source": manifest["source"],

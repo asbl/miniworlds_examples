@@ -118,6 +118,14 @@ def test_gallery_catalog_is_complete():
         assert item["description"]
         assert not item["description"].startswith(("Beispiel „", "Processing-Skizze „"))
         assert len({"leicht", "mittel", "schwer"}.intersection(item["tags"])) == 1
+        learning = item["learning"]
+        assert learning["control"] in {"maus", "tastatur", "beide", "keine"}
+        assert learning["kind"] in {"spiel", "simulation", "zeichnung", "grundlagen"}
+        assert len(set(learning["challenges"])) == 3
+    steps = sorted((item["learning"]["step"], item["name"]) for item in catalog["examples"]
+                   if item["learning"].get("trail") == "Vom Hindernis zum Spiel")
+    assert [step for step, name in steps] == [1, 2, 3, 4, 5]
+    assert steps[-1][1] == "miniworlds-ex-classes-first-flappy"
     first = catalog["examples"][0]
     assert first["name"] == "miniworlds-ex-classes-first-angry"
     assert first["title"] == "Angry Birds"
