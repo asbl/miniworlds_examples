@@ -70,6 +70,20 @@ Ein `cover.png` im Beispielverzeichnis wird als Vorschaubild verwendet.
 Processing-Skizzen erhalten ihr Vorschaubild aus `processing/covers/`, mit
 demselben Dateinamen wie die Skizze und der Endung `.png`.
 
+## Lernmaterial für die Galerie
+
+`scripts/learning.json` ordnet jedem Katalognamen ohne `miniworlds-ex-` unter
+`examples` eine Liste `[Art, Bedienung, Aufgabe leicht, Aufgabe mittel, Aufgabe schwer]`
+zu. Arten: `spiel`, `simulation`, `zeichnung`, `grundlagen`. Bedienung: `maus`,
+`tastatur`, `beide`, `keine`. Die Aufgaben sollen am konkreten Beispiel umsetzbar
+sein und jeweils höchstens 240 Zeichen umfassen. Unter `trails` steht je Lernpfad
+eine geordnete Liste dieser Namen. Ein Beispiel gehört höchstens einem Pfad an.
+
+`python3 -m pytest -q test/test_split_examples.py` prüft die Zuordnung.
+Erst ein Release-Tag veröffentlicht die Metadaten. Anschließend den Abgleich
+im Lehrerbereich der Galerie bestätigen. Frühere Tags ohne Lernmaterial lassen
+sich weiterhin mit `--check --source-ref` prüfen.
+
 ## Finding the examples on GitHub
 
 GitHub does not support folders for repositories, so the 23 example repositories
